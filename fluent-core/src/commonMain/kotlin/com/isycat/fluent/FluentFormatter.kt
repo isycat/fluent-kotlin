@@ -193,7 +193,7 @@ public class FluentFormatter internal constructor(public val bundle: FluentBundl
 
     private fun appendObject(obj: Any?, out: StringBuilder) {
         when (obj) {
-            is FluentValue -> obj.format(out, this)
+            is FluentValue -> obj.format(out, numbers)
             null -> {}
             else -> out.append(obj.toString())
         }

@@ -5,8 +5,8 @@ package com.isycat.fluent
  * a game entity name...). Implementations should append without allocating where they can.
  */
 public interface FluentValue {
-    /** Appends this value as text. */
-    public fun format(out: StringBuilder, formatter: FluentFormatter)
+    /** Appends this value as text; [numbers] gives the locale and its number formatting. */
+    public fun format(out: StringBuilder, numbers: NumberFormatter)
 
     /** Whether a select expression variant key (`[masculine]`) matches this value. Default: none does. */
     public fun matches(key: String): Boolean = false

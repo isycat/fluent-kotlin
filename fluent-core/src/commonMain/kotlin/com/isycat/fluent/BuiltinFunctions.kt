@@ -51,8 +51,8 @@ public object BuiltinFunctions {
     internal val ALL: Map<String, FluentFunction> = mapOf("NUMBER" to NUMBER, "DATETIME" to DATETIME)
 }
 
-private class IsoTimestamp(val millis: Long, val withTime: Boolean) : FluentValue {
-    override fun format(out: StringBuilder, formatter: FluentFormatter) {
+internal class IsoTimestamp(val millis: Long, val withTime: Boolean) : FluentValue {
+    override fun format(out: StringBuilder, numbers: NumberFormatter) {
         val days = floorDiv(millis, 86_400_000L)
         val ms = millis - days * 86_400_000L
         // Civil date from days since the epoch (Howard Hinnant's algorithm).

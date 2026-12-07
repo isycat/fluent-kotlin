@@ -197,7 +197,7 @@ class BundleTest {
         assertEquals("HEY!", b.format("shout", FluentArgs.of("w" to "hey")))
         assertEquals("HI YOU", b.format("nested", FluentArgs.of("w" to "you")))
         val she = object : FluentValue {
-            override fun format(out: StringBuilder, formatter: FluentFormatter) {
+            override fun format(out: StringBuilder, numbers: NumberFormatter) {
                 out.append("Ada")
             }
 
