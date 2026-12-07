@@ -1,0 +1,163 @@
+# fluent-kotlin
+
+[Project Fluent](https://projectfluent.org) (`.ftl`) for Kotlin Multiplatform: a spec-conformant parser, an
+allocation-free runtime, CLDR plural rules, and a Gradle plugin that turns `.ftl` files into typed Kotlin
+accessors, either **baked** (one language compiled into code) or **live** (load and switch languages at
+runtime).
+
+| Module | What it is |
+|---|---|
+| `fluent-core` | Parser, AST, `FluentBundle`, `FluentLocalization`, plural rules, number formatting. JVM, JS, wasmJs, wasmWasi, and Kotlin/Native (Linux, Windows, macOS, iOS, tvOS, watchOS, Android native). No dependencies. |
+| `fluent-codegen` | Generates the accessor object from `.ftl` sources (JVM). |
+| `fluent-gradle-plugin` | `com.isycat.fluent`: runs the codegen in your build and wires the output into your source set. |
+
+## Setup
+
+```kotlin
+// settings.gradle.kts
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        maven("https://repo.isycat.com")
+    }
+}
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+        maven("https://repo.isycat.com") { content { includeGroupAndSubgroups("com.isycat") } }
+    }
+}
+```
+
+```kotlin
+// build.gradle.kts
+plugins {
+    kotlin("multiplatform") version "2.3.10"
+    id("com.isycat.fluent") version "<version>"
+}
+
+fluent {
+    bundles.register("strings") {           // generates object Strings
+        packageName.set("com.example.l10n")
+        locale.set("en")                     // reference locale: its messages define the accessors
+        mode.set(FluentMode.LIVE)            // or FluentMode.BAKED (import com.isycat.fluent.codegen.FluentMode)
+    }
+}
+```
+
+Sources live in `src/fluent/strings/<locale>/*.ftl` (any depth; set `sourceDir` to change it). The plugin
+adds `com.isycat:fluent-core` to `commonMain` (or `main` for JVM/Android/JS projects).
+
+## Generated accessors
+
+```ftl
+welcome = Welcome back, { $player }!
+lives = { $count ->
+    [0] Game over
+    [one] One life left
+   *[other] { $count } lives left
+}
+menu-start = Start
+    .tooltip = Start a new game
+```
+
+```kotlin
+Strings.welcome(player = "Ada")      // "Welcome back, Ada!"
+Strings.lives(3)                     // "3 lives left"
+Strings.menuStartTooltip()           // attributes become <message><Attribute>()
+
+val line = StringBuilder()
+Strings.lives(line, 3L)              // appends; no allocation (Long and Double overloads)
+```
+
+Variables used as numbers (plural selectors, `NUMBER()`) are typed `Number`, others `Any` (strings,
+`FluentValue`s, anything with `toString()`). Every accessor has a `String` version and a `StringBuilder`
+version. `Strings.Ids` holds the message ids as constants.
+
+**Live mode** embeds every locale's sources and reads them through `Strings.localization`:
+
+```kotlin
+Strings.localization.setLocales("de", "en")   // German, falling back to English per message
+Strings.localization.addListener { redrawUi() }
+```
+
+Replace `Strings.localization` to load files from elsewhere (`embedResources.set(false)` stops embedding).
+
+**Baked mode** compiles one locale into straight-line Kotlin: no parser, no lookups and nothing to load at
+runtime. Every part that does not depend on arguments (text, terms, literals, messages without
+variables) is evaluated at build time by the runtime itself, so the output is exactly what live mode prints.
+`-Pfluent.bake=de` bakes German into every bundle for one build, e.g. for per-language release builds.
+Baked mode supports `NUMBER()` and `DATETIME()`; custom functions need live mode.
+
+Both modes generate the same signatures, so switching modes needs no code changes. Generated objects reuse
+buffers: format from one thread at a time.
+
+## Runtime API
+
+```kotlin
+val bundle = FluentBundle("en-US")
+bundle.addResource(ftlSource)                         // returns syntax errors, never throws
+bundle.format("lives", FluentArgs.of("count" to 3))  // "3 lives left"
+
+// Hot path: keep the pattern, reuse args and the output builder.
+val lives = bundle.getMessage("lives")!!.value!!
+val args = FluentArgs()
+val formatter = bundle.newFormatter()                 // one per thread
+args.clear()["count"] = 3                             // typed setters store numbers unboxed
+formatter.formatTo(out, lives, args)
+```
+
+`FluentLocalization(locales, loader)` chains bundles with per-message fallback, switches locales atomically
+and hands out `FluentMessageHandle`s that cache their lookup until the next switch. Custom functions are
+`FluentFunction`s passed to the bundle; application values that format themselves (or match variant keys,
+e.g. grammatical gender) implement `FluentValue`.
+
+Behaviour follows fluent.js: Unicode isolation marks around placeables (`useIsolating`, on by default),
+`{$var}`-style fallbacks with errors reported to an optional list, cycle detection, and a cap of 100
+expanded placeables per format.
+
+## Performance
+
+- Parsing happens once; bundles compile the AST into a resolved form (cached references, `NUMBER()` options
+  built once, plural keys pre-mapped).
+- Formatting into a `StringBuilder` allocates nothing for strings, integers, decimals, plural and ordinal
+  selection, terms, message references and `NUMBER()`. `AllocationTest` asserts this by counting the bytes
+  the thread allocates over 500,000 formats.
+- `FluentFormatter.stats` counts patterns, placeables, calls and plural selections, so tests and benchmarks
+  measure work rather than time.
+
+## Locale data
+
+- Plural rules: CLDR 49 cardinal and ordinal rules for every CLDR locale, generated into Kotlin by
+  `tools/gen_plural_rules.py` (`python3 tools/gen_plural_rules.py plurals.json ordinals.json >
+  fluent-core/src/commonMain/kotlin/com/isycat/fluent/PluralRulesData.kt`).
+- Number symbols (decimal and grouping separators, Indian grouping, percent and currency placement) come
+  from a compact built-in table covering the common languages; others use English symbols. Currency
+  symbols cover the major currencies; others show their ISO code.
+- `DATETIME()` prints ISO 8601 dates from epoch milliseconds. Pass `FluentValue`s or register your own
+  `DATETIME` for localized dates.
+
+## Building
+
+```sh
+./gradlew build                           # all targets; tests on JVM, Node (JS, wasm) and the host's native target
+./gradlew --project-dir example build     # the example consumer (composite build)
+./gradlew -Pfluent.native=false build     # skip Kotlin/Native targets
+```
+
+The parser is checked against every reference fixture of the Fluent specification
+(`fluent-core/src/jvmTest/resources/fixtures`, Apache-2.0, Mozilla).
+
+## Publishing
+
+`.github/workflows/publish.yml` publishes all modules to `https://repo.isycat.com`:
+
+- automatically on tags `release-<version>` (`release-1.2.0`, `release-1.2.0-rc1`, `release-1.3.0-SNAPSHOT`);
+- manually from the Actions tab with a version, an optional commit, and public or private
+  (`https://repo.isycat.com/private`).
+
+It needs the `ISYCAT_REPO_MASTER_TOKEN` Actions secret.
+
+## License
+
+Apache-2.0
