@@ -103,73 +103,41 @@ public class FluentNumberOptions(
     }
 }
 
-/** Locale symbols for numbers. A compact table covering the common languages; others use English symbols. */
+/** Locale symbols for numbers, generated from CLDR (Latin digits for every locale). */
 internal class NumberSymbols(
     val decimal: Char,
     val group: String,
-    val secondaryGroup: Int = 3,
-    val minimumGrouping: Int = 1,
-    val percentPrefix: String = "",
-    val percentSuffix: String = "%",
-    /** Currency symbol before the number (`$1.00`) or after it (`1,00 €`). */
-    val currencyBefore: Boolean = true,
-    val currencySpace: String = "",
+    val primaryGroup: Int,
+    val secondaryGroup: Int,
+    val minimumGrouping: Int,
+    val minus: String,
+    val percentPrefix: String,
+    val percentSuffix: String,
+    /** Currency sign before the number (`$1.00`) or after it (`1,00 €`), and the space between. */
+    val currencyBefore: Boolean,
+    val currencySpace: String,
 ) {
     companion object {
-        private const val NBSP = " "
-        private const val NNBSP = " "
-
-        private val EN = NumberSymbols('.', ",")
-        private val COMMA_DOT_SUFFIX = NumberSymbols(
-            ',', ".", percentSuffix = "$NBSP%", currencyBefore = false, currencySpace = NBSP,
-        )
-        private val COMMA_SPACE_SUFFIX = NumberSymbols(
-            ',', NBSP, percentSuffix = "$NBSP%", currencyBefore = false, currencySpace = NBSP,
-        )
-
+        /** Symbols for [tag], falling back to its parents (`de-CH` -> `de`), then English. */
         fun forLocale(tag: String): NumberSymbols {
-            val t = tag.replace('_', '-')
-            val lang = t.substringBefore('-').lowercase()
-            val region = t.substringAfter('-', "").substringAfterLast('-').uppercase()
-            return when (lang) {
-                "en" -> if (region == "IN") NumberSymbols('.', ",", secondaryGroup = 2) else EN
-                "hi", "bn", "mr", "gu", "ta", "te", "kn", "ml" -> NumberSymbols('.', ",", secondaryGroup = 2)
-                "de" -> when (region) {
-                    "CH", "LI" -> NumberSymbols('.', "’", currencySpace = NBSP)
-                    "AT" -> NumberSymbols(',', NBSP, percentSuffix = "$NBSP%", currencySpace = NBSP)
-                    else -> COMMA_DOT_SUFFIX
-                }
-                "fr" -> if (region == "CH") {
-                    NumberSymbols(',', NNBSP, percentSuffix = "%", currencyBefore = false, currencySpace = NBSP)
-                } else {
-                    NumberSymbols(',', NNBSP, percentSuffix = "$NNBSP%", currencyBefore = false, currencySpace = NBSP)
-                }
-                "es" -> if (region in setOf("MX", "US", "419")) {
-                    NumberSymbols('.', ",")
-                } else {
-                    NumberSymbols(
-                        ',', ".", minimumGrouping = 2, percentSuffix = "$NBSP%", currencyBefore = false,
-                        currencySpace = NBSP,
-                    )
-                }
-                "it", "el", "ro", "hr", "sl", "sr", "bs", "mk" ->
-                    NumberSymbols(',', ".", currencyBefore = false, currencySpace = NBSP)
-                "pt" -> if (region == "PT") {
-                    NumberSymbols(',', NBSP, minimumGrouping = 2, currencyBefore = false, currencySpace = NBSP)
-                } else {
-                    NumberSymbols(',', ".", currencySpace = NBSP)
-                }
-                "nl" -> NumberSymbols(',', ".", currencySpace = NBSP)
-                "id", "vi", "da", "is" -> COMMA_DOT_SUFFIX
-                "tr" -> NumberSymbols(',', ".", percentPrefix = "%", percentSuffix = "")
-                "ru", "uk", "be", "cs", "sk", "sv", "fi", "nb", "no", "nn", "hu", "bg", "lt", "lv", "et", "ka",
-                "kk", "uz", "az", "hy" -> COMMA_SPACE_SUFFIX
-                "pl" -> NumberSymbols(
-                    ',', NBSP, minimumGrouping = 2, percentSuffix = "%", currencyBefore = false, currencySpace = NBSP,
-                )
-                else -> EN
+            var t = normalize(tag)
+            while (true) {
+                NumberSymbolsData.lookup(t)?.let { return it }
+                val dash = t.lastIndexOf('-')
+                if (dash < 0) return NumberSymbolsData.EN
+                t = t.substring(0, dash)
             }
         }
+
+        /** `en_us` -> `en-US`, `zh-hant-hk` -> `zh-Hant-HK`, as CLDR spells tags. */
+        private fun normalize(tag: String): String = tag.replace('_', '-').split('-').mapIndexed { i, part ->
+            when {
+                i == 0 -> part.lowercase()
+                part.length == 4 -> part.lowercase().replaceFirstChar { it.uppercase() }
+                part.length == 2 -> part.uppercase()
+                else -> part
+            }
+        }.joinToString("-")
     }
 }
 
@@ -443,13 +411,13 @@ internal class DecimalDigits {
                 return
             }
             2 -> {
-                if (negative) out.append('-')
+                if (negative) out.append(symbols.minus)
                 out.append('∞')
                 return
             }
         }
-        if (negative) out.append('-')
-        val primary = 3
+        if (negative) out.append(symbols.minus)
+        val primary = symbols.primaryGroup
         val secondary = symbols.secondaryGroup
         val group = grouping && intLen >= primary + symbols.minimumGrouping
         for (k in 0 until intLen) {
@@ -550,18 +518,17 @@ public class NumberFormatter(public val locale: String) {
                     FluentNumberOptions.CurrencyDisplay.SYMBOL -> currencySymbol(code)
                     else -> code
                 }
-                val spaced = sign.length > 1 && sign == code
                 if (symbols.currencyBefore) {
                     if (digits.negative) {
-                        out.append('-')
+                        out.append(symbols.minus)
                         digits.negative = false
                     }
                     out.append(sign)
-                    if (spaced || symbols.currencySpace.isNotEmpty() && sign.length > 1) out.append(' ')
+                    out.append(if (symbols.currencySpace.isEmpty() && sign == code) "\u00A0" else symbols.currencySpace)
                     digits.appendTo(out, symbols, options.useGrouping)
                 } else {
                     digits.appendTo(out, symbols, options.useGrouping)
-                    out.append(symbols.currencySpace.ifEmpty { " " })
+                    out.append(symbols.currencySpace)
                     out.append(sign)
                 }
             }

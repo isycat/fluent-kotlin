@@ -27,10 +27,10 @@ on:
                 description: 'public: repo.isycat.com; private: repo.isycat.com/private (token needed to read)'
                 required: false
                 type: choice
-                default: public
+                default: private
                 options:
-                    - public
                     - private
+                    - public
 
 jobs:
     publish:
@@ -57,7 +57,7 @@ jobs:
             - name: Publish
               env:
                   RAW_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}
-                  VISIBILITY: ${{ github.event_name == 'workflow_dispatch' && inputs.visibility || 'public' }}
+                  VISIBILITY: ${{ github.event_name == 'workflow_dispatch' && inputs.visibility || 'private' }}
                   ISYCAT_REPO_MASTER_TOKEN: ${{ secrets.ISYCAT_REPO_MASTER_TOKEN }}
               run: |
                   if [ -z "$ISYCAT_REPO_MASTER_TOKEN" ]; then

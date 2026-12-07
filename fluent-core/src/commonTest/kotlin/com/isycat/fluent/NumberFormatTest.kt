@@ -64,6 +64,11 @@ class NumberFormatTest {
         assertEquals("12.345", fmt("es", 12345))
         assertEquals("12,34,567", fmt("hi", 1234567))
         assertEquals("12,34,567", fmt("en-IN", 1234567))
+        // From the generated CLDR table: parents, region overrides, minus signs, case-insensitive tags.
+        assertEquals("1'234.5", fmt("de-CH", 1234.5))
+        assertEquals("\u22125", fmt("sv", -5))
+        assertEquals("1234", fmt("pt_pt", 1234))
+        assertEquals("1,234.5", fmt("zz", 1234.5))
     }
 
     @Test
