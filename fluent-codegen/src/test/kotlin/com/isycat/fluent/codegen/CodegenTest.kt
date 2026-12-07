@@ -148,6 +148,45 @@ class CodegenTest {
     }
 
     @Test
+    fun swappableImplementationsShareOneInterface() {
+        val result = FluentCodegen(FluentCodegenConfig("gen.swap", "Strings", FluentMode.SWAPPABLE, "en-US", useIsolating = false))
+            .generate(sources)
+        assertEquals(
+            setOf("gen/swap/Strings.kt", "gen/swap/StringsEnUs.kt", "gen/swap/StringsDe.kt", "gen/swap/StringsLive.kt"),
+            result.files.keys,
+        )
+        val dir = Files.createTempDirectory("fluent-swap").toFile()
+        val srcs = result.files.map { (path, code) -> File(dir, path).apply { parentFile.mkdirs(); writeText(code) }.path }
+        val out = File(dir, "classes").apply { mkdirs() }
+        val exit = K2JVMCompiler().exec(
+            System.err, "-d", out.path, "-classpath", System.getProperty("java.class.path"), "-no-stdlib", "-no-reflect", *srcs.toTypedArray(),
+        )
+        assertEquals(ExitCode.OK, exit, "generated code did not compile:\n" + result.files.values.joinToString("\n"))
+        val loader = URLClassLoader(arrayOf(out.toURI().toURL()), javaClass.classLoader)
+        val iface = loader.loadClass("gen.swap.Strings")
+        fun instance(name: String): Any = loader.loadClass("gen.swap.$name").getConstructor().newInstance()
+        fun say(o: Any, method: String, vararg args: Any?) =
+            iface.methods.first { it.name == method && it.parameterCount == args.size && it.returnType == String::class.java }.invoke(o, *args)
+
+        val en = instance("StringsEnUs")
+        val de = instance("StringsDe")
+        assertEquals("Hello, world!", say(en, "hello"))
+        assertEquals("Hallo, Welt!", say(de, "hello"))
+        assertEquals("1.234 neue E-Mails", say(de, "emails", 1234))
+        // Messages the translation lacks are compiled in from the reference locale.
+        assertEquals("Hello, Ada!", say(de, "greet", "Ada"))
+        assertEquals("de", iface.getMethod("getLocale").invoke(de))
+
+        val live = loader.loadClass("gen.swap.StringsLive")
+        val companion = live.getField("Companion").get(null)
+        val embedded = companion.javaClass.getMethod("embedded", List::class.java).invoke(companion, listOf("de", "en-US"))
+        assertEquals("Hallo, Welt!", say(embedded, "hello"))
+        val loc = live.getMethod("getLocalization").invoke(embedded) as com.isycat.fluent.FluentLocalization
+        loc.setLocales("en-US")
+        assertEquals("Hello, world!", say(embedded, "hello"))
+    }
+
+    @Test
     fun reportsErrors() {
         val bad = listOf(FluentSource("en", "a.ftl", "a = { missing }\nb = {\nc = { CUSTOM(\$x) }"))
         val e = assertFailsWith<FluentCodegenException> {

@@ -92,6 +92,25 @@ Baked mode supports `NUMBER()` and `DATETIME()`; custom functions need live mode
 Both modes generate the same signatures, so switching modes needs no code changes. Generated objects reuse
 buffers: format from one thread at a time.
 
+**Swappable mode** (`FluentMode.SWAPPABLE`) generates one interface plus interchangeable implementations:
+
+```
+interface Strings            // a function per message, plus `locale`
+class StringsEn : Strings    // one compiled class per locale: no parsing, no allocation
+class StringsDe : Strings    // messages missing from a translation are compiled in from the reference locale
+class StringsLive : Strings  // over a FluentLocalization: load .ftl at runtime, hot reload, user-supplied packs
+```
+
+```kotlin
+var strings: Strings = StringsEn()
+strings = StringsDe()                                    // swap the language
+strings = StringsLive.embedded(listOf("fr", "en"))       // or the runtime loader
+strings = StringsLive(FluentLocalization(listOf("xx"), myPackLoader))
+```
+
+Code depends only on `Strings`. A translation may use fewer variables than the reference message, never more
+(that fails the build). Ship only the languages you want by leaving the other `.ftl` directories out.
+
 ## Runtime API
 
 ```kotlin

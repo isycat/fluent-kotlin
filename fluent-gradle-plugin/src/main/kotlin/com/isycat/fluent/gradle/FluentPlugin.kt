@@ -33,7 +33,7 @@ import javax.inject.Inject
  *     bundles.register("strings") {
  *         packageName.set("com.example.l10n")
  *         locale.set("en-US")            // the reference locale; also the baked one
- *         mode.set(FluentMode.LIVE)      // or BAKED
+ *         mode.set(FluentMode.LIVE)      // or BAKED, or SWAPPABLE (interface + class per locale + live class)
  *     }
  * }
  * ```

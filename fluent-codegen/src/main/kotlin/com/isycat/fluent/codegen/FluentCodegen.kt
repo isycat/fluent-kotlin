@@ -31,6 +31,13 @@ public enum class FluentMode {
 
     /** Accessors over a [com.isycat.fluent.FluentLocalization] that can load and switch locales at runtime. */
     LIVE,
+
+    /**
+     * One generated `interface` with a function per message, a compiled class per locale (`StringsEn`, `StringsDe`)
+     * and a `StringsLive` class over a [com.isycat.fluent.FluentLocalization] (hot reload, user-supplied packs).
+     * All implement the interface, so the language is swapped by swapping the instance.
+     */
+    SWAPPABLE,
 }
 
 /** One `.ftl` file. */
@@ -85,17 +92,187 @@ public class FluentCodegen(private val config: FluentCodegenConfig) {
         val numeric = HashSet<String>()
         for ((_, list) in resources) for ((_, r) in list) collectNumeric(r, numeric)
 
-        if (config.mode == FluentMode.LIVE) checkTranslations(model, resources)
+        if (config.mode != FluentMode.BAKED) checkTranslations(model, resources)
+        if (config.mode == FluentMode.SWAPPABLE) {
+            val files = generateSwappable(model, numeric, resources, byLocale)
+            if (errors.isNotEmpty()) throw FluentCodegenException(errors)
+            return FluentCodegenResult(files, warnings)
+        }
 
         val accessors = buildAccessors(model, numeric)
         val code = when (config.mode) {
             FluentMode.BAKED -> BakedEmitter(config, model, numeric, errors, warnings).emit(accessors)
             FluentMode.LIVE -> emitLive(accessors, byLocale)
+            FluentMode.SWAPPABLE -> error("unreachable")
         }
         if (errors.isNotEmpty()) throw FluentCodegenException(errors)
         val path = config.packageName.replace('.', '/').let { if (it.isEmpty()) "" else "$it/" } + config.objectName + ".kt"
         check(reference.isNotEmpty())
         return FluentCodegenResult(mapOf(path to code), warnings)
+    }
+
+    private fun path(name: String) =
+        config.packageName.replace('.', '/').let { if (it.isEmpty()) "" else "$it/" } + name + ".kt"
+
+    private fun generateSwappable(
+        model: Model,
+        numeric: Set<String>,
+        resources: Map<String, List<Pair<FluentSource, Resource>>>,
+        byLocale: Map<String, List<FluentSource>>,
+    ): Map<String, String> {
+        val iface = config.objectName
+        val accessors = buildAccessors(model, numeric)
+        val files = LinkedHashMap<String, String>()
+        files[path(iface)] = emitInterface(accessors)
+        val referenceResources = resources.getValue(config.locale).map { it.second }
+        val locales = listOf(config.locale) + byLocale.keys.filter { it != config.locale }.sorted()
+        val classNames = HashSet<String>()
+        for (locale in locales) {
+            val localeModel = if (locale == config.locale) model
+            else Model(locale, referenceResources + resources.getValue(locale).map { it.second })
+            val own = accessors.map { a ->
+                val m = localeModel.messages[a.message.id.name]
+                val usable = m != null && (if (a.attribute == null) m.value != null else m.attribute(a.attribute) != null)
+                if (usable) Accessor(a.name, m, a.attribute, a.params) else a
+            }
+            val name = iface + locale.split('-', '_').filter { it.isNotEmpty() }
+                .joinToString("") { it.lowercase().replaceFirstChar { c -> c.uppercase() } }
+            if (!classNames.add(name)) errors += "Locales collide on the class name $name"
+            val cfg = FluentCodegenConfig(
+                config.packageName, name, FluentMode.BAKED, locale, config.useIsolating, config.embedResources, config.visibility,
+            )
+            files[path(name)] = BakedEmitter(cfg, localeModel, numeric, errors, warnings, iface).emit(own)
+        }
+        files[path(iface + "Live")] = emitLiveClass(accessors, byLocale, iface)
+        return files
+    }
+
+    private fun emitInterface(accessors: List<Accessor>): String {
+        val v = config.visibility
+        val o = StringBuilder()
+        header(o)
+        o.appendLine("/**")
+        o.appendLine(" * The messages of `${config.locale}` as functions. Implemented by one compiled class per locale and by a")
+        o.appendLine(" * live class over `.ftl` files; swap the instance to switch language.")
+        o.appendLine(" */")
+        o.appendLine("$v interface ${config.objectName} {")
+        o.appendLine("    /** The locale this instance formats in. */")
+        o.appendLine("    $v val locale: String")
+        for (a in accessors) {
+            o.appendLine()
+            doc(o, a)
+            if (a.params.isEmpty()) {
+                o.appendLine("    $v fun ${a.name}(): String")
+                o.appendLine("    $v fun ${a.name}(out: StringBuilder)")
+                continue
+            }
+            val sig = a.params.joinToString { "${it.kotlin}: ${if (it.numeric) "Number" else "Any"}" }
+            o.appendLine("    $v fun ${a.name}($sig): String")
+            for (types in builderVariants(a)) {
+                val bsig = a.params.withIndex().joinToString { (i, p) -> "${p.kotlin}: ${types[i]}" }
+                o.appendLine("    $v fun ${a.name}(out: StringBuilder, $bsig)")
+            }
+        }
+        o.appendLine()
+        o.appendLine("    /** Message ids, for code that formats by id. */")
+        o.appendLine("    $v object Ids {")
+        val used = HashSet<String>()
+        for (msg in accessors.map { it.message }.distinct()) {
+            val name = unique(msg.id.name.uppercase().replace('-', '_'), used)
+            o.appendLine("        $v const val $name: String = ${lit(msg.id.name)}")
+        }
+        o.appendLine("    }")
+        o.appendLine("}")
+        return o.toString()
+    }
+
+    private fun emitLiveClass(accessors: List<Accessor>, byLocale: Map<String, List<FluentSource>>, iface: String): String {
+        val v = config.visibility
+        val cls = iface + "Live"
+        val o = StringBuilder()
+        header(o)
+        o.appendLine("import com.isycat.fluent.FluentArgs")
+        o.appendLine("import com.isycat.fluent.FluentLocalization")
+        o.appendLine("import com.isycat.fluent.FluentMessageHandle")
+        o.appendLine("import com.isycat.fluent.FluentResourceLoader")
+        o.appendLine()
+        o.appendLine("/**")
+        o.appendLine(" * [$iface] over a live [FluentLocalization]: load `.ftl` from anywhere, reload on change, supply packs at")
+        o.appendLine(" * runtime. Builder variants reuse one argument holder: call them from one thread at a time.")
+        o.appendLine(" */")
+        o.appendLine("$v class $cls($v var localization: FluentLocalization) : $iface {")
+        o.appendLine("    $v companion object {")
+        o.appendLine("        $v const val DEFAULT_LOCALE: String = ${lit(config.locale)}")
+        val locales = listOf(config.locale) + byLocale.keys.filter { it != config.locale }.sorted()
+        o.appendLine("        /** Every locale with sources at build time. */")
+        o.appendLine("        $v val availableLocales: List<String> = listOf(${locales.joinToString { lit(it) }})")
+        if (config.embedResources) {
+            o.appendLine("        /** Loads the `.ftl` sources embedded at build time. */")
+            o.appendLine("        $v val resources: FluentResourceLoader = FluentResourceLoader { locale ->")
+            o.appendLine("            when (locale) {")
+            for (locale in locales) {
+                o.appendLine("                ${lit(locale)} -> listOf(")
+                for (f in byLocale.getValue(locale)) o.appendLine("                    ${chunked(f.text)},")
+                o.appendLine("                )")
+            }
+            o.appendLine("                else -> null")
+            o.appendLine("            }")
+            o.appendLine("        }")
+            o.appendLine("        /** The embedded sources, switchable at runtime through [localization]. */")
+            o.appendLine("        $v fun embedded(locales: List<String> = listOf(DEFAULT_LOCALE)): $cls =")
+            o.appendLine("            $cls(FluentLocalization(locales, resources" +
+                (if (config.useIsolating) "" else ", useIsolating = false") + "))")
+        }
+        o.appendLine("    }")
+        o.appendLine()
+        o.appendLine("    override val locale: String get() = localization.locales.firstOrNull() ?: DEFAULT_LOCALE")
+        o.appendLine()
+        o.appendLine("    private var handlesFor: FluentLocalization = localization")
+        o.appendLine("    private var handles = Handles(localization)")
+        o.appendLine("    private fun h(): Handles {")
+        o.appendLine("        if (handlesFor !== localization) {")
+        o.appendLine("            handlesFor = localization")
+        o.appendLine("            handles = Handles(localization)")
+        o.appendLine("        }")
+        o.appendLine("        return handles")
+        o.appendLine("    }")
+        val maxParams = accessors.maxOfOrNull { it.params.size } ?: 0
+        o.appendLine("    private val args = FluentArgs(${maxOf(1, maxParams)})")
+        o.appendLine()
+        o.appendLine("    private class Handles(l: FluentLocalization) {")
+        for (a in accessors) {
+            val attr = if (a.attribute == null) "" else ", ${lit(a.attribute)}"
+            o.appendLine("        val ${a.name}: FluentMessageHandle = l.message(${lit(a.message.id.name)}$attr)")
+        }
+        o.appendLine("    }")
+        for (a in accessors) {
+            o.appendLine()
+            doc(o, a)
+            val h = "h().${a.name}"
+            if (a.params.isEmpty()) {
+                o.appendLine("    $v override fun ${a.name}(): String = $h.format()")
+                o.appendLine("    $v override fun ${a.name}(out: StringBuilder) {")
+                o.appendLine("        $h.formatTo(out)")
+                o.appendLine("    }")
+                continue
+            }
+            val sig = a.params.joinToString { "${it.kotlin}: ${if (it.numeric) "Number" else "Any"}" }
+            o.appendLine("    $v override fun ${a.name}($sig): String {")
+            o.appendLine("        val a = FluentArgs(${a.params.size})")
+            for (p in a.params) o.appendLine("        a[${lit(p.name)}] = ${p.kotlin}")
+            o.appendLine("        return $h.format(a)")
+            o.appendLine("    }")
+            for (types in builderVariants(a)) {
+                val bsig = a.params.withIndex().joinToString { (i, p) -> "${p.kotlin}: ${types[i]}" }
+                o.appendLine("    $v override fun ${a.name}(out: StringBuilder, $bsig) {")
+                o.appendLine("        val a = args.clear()")
+                for (p in a.params) o.appendLine("        a[${lit(p.name)}] = ${p.kotlin}")
+                o.appendLine("        $h.formatTo(out, a)")
+                o.appendLine("    }")
+            }
+        }
+        o.appendLine("}")
+        return o.toString()
     }
 
     private fun parse(source: FluentSource): Resource {
@@ -418,7 +595,7 @@ internal class Model(val locale: String, resources: List<Resource>) {
     /** A bundle of this locale for evaluating argument-free parts at build time. */
     fun bundle(useIsolating: Boolean): FluentBundle {
         val b = FluentBundle(locale, useIsolating)
-        for (r in resources) b.addResource(r)
+        for (r in resources) b.addResource(r, allowOverrides = true)
         return b
     }
 }

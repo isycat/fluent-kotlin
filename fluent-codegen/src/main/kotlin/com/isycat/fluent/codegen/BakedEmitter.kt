@@ -31,6 +31,8 @@ internal class BakedEmitter(
     private val numeric: Set<String>,
     private val errors: MutableList<String>,
     private val warnings: MutableList<String>,
+    /** When set, emits `class <objectName> : <iface>` with overrides instead of an object. */
+    private val iface: String? = null,
 ) {
     /**
      * Runtime errors while evaluating at build time: broken references fail the build; the rest (an unset
@@ -56,6 +58,7 @@ internal class BakedEmitter(
 
     fun emit(accessors: List<Accessor>): String {
         val v = config.visibility
+        val ov = if (iface != null) "override " else ""
         val body = StringBuilder()
         for (a in accessors) {
             val impl = implFor(a.message, a.attribute, a.pattern)
@@ -64,31 +67,31 @@ internal class BakedEmitter(
             if (a.params.isEmpty()) {
                 val constant = staticText(a.pattern)
                 if (constant != null) {
-                    body.appendLine("    $v fun ${a.name}(): String = ${lit(constant)}")
+                    body.appendLine("    $v ${ov}fun ${a.name}(): String = ${lit(constant)}")
                     body.appendLine()
-                    body.appendLine("    $v fun ${a.name}(out: StringBuilder) {")
+                    body.appendLine("    $v ${ov}fun ${a.name}(out: StringBuilder) {")
                     body.appendLine("        out.append(${lit(constant)})")
                     body.appendLine("    }")
                     continue
                 }
-                body.appendLine("    $v fun ${a.name}(): String = StringBuilder().also { $impl(it) }.toString()")
+                body.appendLine("    $v ${ov}fun ${a.name}(): String = StringBuilder().also { $impl(it) }.toString()")
                 body.appendLine()
-                body.appendLine("    $v fun ${a.name}(out: StringBuilder) {")
+                body.appendLine("    $v ${ov}fun ${a.name}(out: StringBuilder) {")
                 body.appendLine("        $impl(out)")
                 body.appendLine("    }")
                 continue
             }
             val sig = a.params.joinToString { "${it.kotlin}: ${if (it.numeric) "Number" else "Any"}" }
-            body.appendLine("    $v fun ${a.name}($sig): String {")
+            body.appendLine("    $v ${ov}fun ${a.name}($sig): String {")
             body.appendLine("        val out = StringBuilder()")
-            body.appendLine("        $impl(out, ${callArgs(a.params, null)})")
+            body.appendLine("        $impl(out, ${callArgs(impl, a, null)})")
             body.appendLine("        return out.toString()")
             body.appendLine("    }")
             for (types in FluentCodegen.builderVariants(a)) {
                 body.appendLine()
                 val bsig = a.params.withIndex().joinToString { (i, p) -> "${p.kotlin}: ${types[i]}" }
-                body.appendLine("    $v fun ${a.name}(out: StringBuilder, $bsig) {")
-                body.appendLine("        $impl(out, ${callArgs(a.params, types)})")
+                body.appendLine("    $v ${ov}fun ${a.name}(out: StringBuilder, $bsig) {")
+                body.appendLine("        $impl(out, ${callArgs(impl, a, types)})")
                 body.appendLine("    }")
             }
         }
@@ -110,8 +113,17 @@ internal class BakedEmitter(
         o.appendLine(" * The messages of `${config.locale}`, compiled into code at build time. Builder variants allocate")
         o.appendLine(" * nothing. Not thread safe: number formatting reuses buffers, so format from one thread at a time.")
         o.appendLine(" */")
-        o.appendLine("$v object ${config.objectName} {")
-        o.appendLine("    $v const val LOCALE: String = ${lit(config.locale)}")
+        if (iface != null) {
+            o.appendLine("$v class ${config.objectName} : $iface {")
+            o.appendLine("    $v companion object {")
+            o.appendLine("        $v const val LOCALE: String = ${lit(config.locale)}")
+            o.appendLine("    }")
+            o.appendLine()
+            o.appendLine("    override val locale: String get() = LOCALE")
+        } else {
+            o.appendLine("$v object ${config.objectName} {")
+            o.appendLine("    $v const val LOCALE: String = ${lit(config.locale)}")
+        }
         o.appendLine()
         o.appendLine("    private val L = BakedLocale(LOCALE)")
         for ((expr, name) in options) o.appendLine("    private val $name = $expr")
@@ -120,26 +132,34 @@ internal class BakedEmitter(
             o.appendLine()
             o.append(code)
         }
-        o.appendLine()
-        o.appendLine("    /** Message ids, for code that formats by id. */")
-        o.appendLine("    $v object Ids {")
-        val used = HashSet<String>()
-        for (msg in accessors.map { it.message }.distinct()) {
-            var name = msg.id.name.uppercase().replace('-', '_')
-            var n = 2
-            while (!used.add(name)) name = msg.id.name.uppercase().replace('-', '_') + n++
-            o.appendLine("        $v const val $name: String = ${lit(msg.id.name)}")
+        if (iface == null) {
+            o.appendLine()
+            o.appendLine("    /** Message ids, for code that formats by id. */")
+            o.appendLine("    $v object Ids {")
+            val used = HashSet<String>()
+            for (msg in accessors.map { it.message }.distinct()) {
+                var name = msg.id.name.uppercase().replace('-', '_')
+                var n = 2
+                while (!used.add(name)) name = msg.id.name.uppercase().replace('-', '_') + n++
+                o.appendLine("        $v const val $name: String = ${lit(msg.id.name)}")
+            }
+            o.appendLine("    }")
         }
-        o.appendLine("    }")
         o.appendLine("}")
         return o.toString()
     }
 
-    private fun callArgs(params: List<Param>, types: List<String>?): String =
-        params.withIndex().joinToString { (i, p) ->
+    /** Arguments for [impl]: its own variables, taken from the accessor's parameters by name. */
+    private fun callArgs(impl: String, a: Accessor, types: List<String>?): String =
+        implParams.getValue(impl).joinToString { p ->
+            val i = a.params.indexOfFirst { it.name == p.name }
+            if (i < 0) {
+                errors += "${config.locale}: ${a.message.id.name}${a.attribute?.let { ".$it" } ?: ""} uses variable \$${p.name}, " +
+                    "which the ${"reference"} locale's message does not have"
+                return@joinToString "null"
+            }
             if (!p.numeric) p.kotlin
-            else if (types == null || types[i] == "Number") "${p.kotlin}.toDouble()"
-            else if (types[i] == "Long") "${p.kotlin}.toDouble()"
+            else if (types == null || types[i] == "Number" || types[i] == "Long") "${p.kotlin}.toDouble()"
             else p.kotlin
         }
 
