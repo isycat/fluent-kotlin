@@ -30,3 +30,17 @@ class ExampleTest {
         assertEquals("3 lives left", Hud().livesLine(3, baked = true).toString())
     }
 }
+
+class SwappableTest {
+    @Test
+    fun picksTheShippedLanguageAtRuntime() {
+        assertEquals(listOf("en", "de"), example.l10n.GameStrings.locales)
+        assertEquals(true, CurrentStrings.switchTo("de-AT"))
+        assertEquals("1.200 Leben übrig", CurrentStrings.value.lives(1200))
+        assertEquals(false, CurrentStrings.switchTo("ja"))
+        assertEquals(false, CurrentStrings.switchTo("fr")) // has sources, but this build does not ship it
+        assertEquals("de", CurrentStrings.value.locale)
+        assertEquals(true, CurrentStrings.switchTo("en"))
+        assertEquals("3 lives left", CurrentStrings.value.lives(3))
+    }
+}

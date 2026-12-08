@@ -8,6 +8,9 @@ plugins {
 kotlin {
     jvm()
     sourceSets {
+        commonMain.dependencies {
+            implementation("com.isycat:fluent-compose")
+        }
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
@@ -27,6 +30,15 @@ fluent {
         sourceDir.set(layout.projectDirectory.dir("src/fluent/strings"))
         locale.set("en")
         mode.set(FluentMode.BAKED)
+        useIsolating.set(false)
+    }
+    // Swappable: interface GameStrings, a compiled class per shipped language, chosen at runtime.
+    bundles.register("gameStrings") {
+        packageName.set("example.l10n")
+        sourceDir.set(layout.projectDirectory.dir("src/fluent/strings"))
+        locale.set("en")
+        mode.set(FluentMode.SWAPPABLE)
+        locales.set(listOf("de"))    // ship English and German only
         useIsolating.set(false)
     }
 }

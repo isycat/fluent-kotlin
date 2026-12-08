@@ -139,6 +139,26 @@ public class FluentBundle(
         errors: MutableList<FluentError>? = null,
     ): Unit = withFormatter { it.formatTo(out, pattern, args, errors) }
 
+    /** Appends the value of message [id] to any [Appendable]. Returns false when there is no such message or value. */
+    public fun formatTo(
+        out: Appendable,
+        id: String,
+        args: FluentArgs? = null,
+        errors: MutableList<FluentError>? = null,
+    ): Boolean {
+        val msg = messages[id]?.value ?: return false
+        withFormatter { it.formatTo(out, msg, args, errors) }
+        return true
+    }
+
+    /** Appends a pattern from [getMessage] (a value or an attribute) to any [Appendable]. */
+    public fun formatTo(
+        out: Appendable,
+        pattern: FluentPattern,
+        args: FluentArgs? = null,
+        errors: MutableList<FluentError>? = null,
+    ): Unit = withFormatter { it.formatTo(out, pattern, args, errors) }
+
     // ---- compilation ---------------------------------------------------------------------------------------
 
     private fun compileEntry(id: String, value: Pattern?, attributes: List<Attribute>, isTerm: Boolean): CMessage {

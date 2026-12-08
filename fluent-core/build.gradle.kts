@@ -12,6 +12,14 @@ val withNative = (findProperty("fluent.native") as String?)?.toBoolean() ?: true
 kotlin {
     explicitApi()
 
+    // The public API is recorded in api/ (from the JVM target: all of it is common code); `check` fails when it
+    // changes until `./gradlew updateLegacyAbi` records the change on purpose.
+    @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
+    abiValidation {
+        enabled.set(true)
+        klib { enabled.set(false) }
+    }
+
     jvm {
         compilerOptions { jvmTarget.set(JvmTarget.JVM_11) }
     }
@@ -65,3 +73,5 @@ configure<PublishingExtension> {
         }
     }
 }
+
+tasks.named("check") { dependsOn("checkLegacyAbi") }

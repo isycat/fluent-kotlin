@@ -65,6 +65,66 @@ class AllocationTest {
         assertTrue(bytes < 16_384, "formatting allocated $bytes bytes over 500,000 formats")
     }
 
+    /** A game-style text buffer: fixed storage, reset each frame. Not a StringBuilder. */
+    private class FrameText(capacity: Int) : Appendable {
+        val chars = CharArray(capacity)
+        var length = 0
+
+        override fun append(value: Char): Appendable {
+            chars[length++] = value
+            return this
+        }
+
+        override fun append(value: CharSequence?): Appendable = append(value, 0, value?.length ?: 4)
+
+        override fun append(value: CharSequence?, startIndex: Int, endIndex: Int): Appendable {
+            val v = value ?: "null"
+            for (i in startIndex until endIndex) chars[length++] = v[i]
+            return this
+        }
+    }
+
+    @Test
+    fun formattingIntoAnyAppendableThroughHandlesAllocatesNothing() {
+        // Message handles from a live localization: the id is looked up once, then every frame formats the
+        // handle into a reused Appendable with reused args set through the primitive setters.
+        val localization = FluentLocalization(listOf("en-US"), { listOf(source) })
+        val handles = arrayOf("plain", "greet", "count", "nested", "ordinal").map { localization.message(it) }
+            .toTypedArray()
+        val bundle = FluentBundle("en-US").also { it.addResource(source) }
+        val count = bundle.getMessage("count")!!.value!!
+        val formatter = bundle.newFormatter()
+        val args = FluentArgs()
+        val name: CharSequence = "Ada"
+        val out = FrameText(4096)
+        var i = 0
+        val bytes = allocatedBy(100_000) {
+            i++
+            args.clear()
+            args["name"] = name
+            args["n"] = i % 1500 // set(name, Int)
+            args["ratio"] = (i % 97) / 7.0 // set(name, Double)
+            out.length = 0
+            for (k in handles.indices) handles[k].formatTo(out, args)
+            formatter.formatTo(out, count, args)
+        }
+        assertTrue(out.length > 0)
+        assertTrue(bytes < 16_384, "formatting into an Appendable allocated $bytes bytes over 600,000 formats")
+    }
+
+    @Test
+    fun formattingIntoAppendableMatchesStringBuilder() {
+        val bundle = FluentBundle("en-US")
+        bundle.addResource(source)
+        val args = FluentArgs.of("name" to "Ada", "n" to 3, "ratio" to 0.5)
+        for (id in listOf("plain", "greet", "count", "nested", "ordinal")) {
+            val pattern = bundle.getMessage(id)!!.value!!
+            val frame = FrameText(256)
+            bundle.formatTo(frame, pattern, args)
+            assertEquals(bundle.format(pattern, args), frame.chars.concatToString(0, frame.length), id)
+        }
+    }
+
     @Test
     fun workIsCounted() {
         val bundle = FluentBundle("en-US")

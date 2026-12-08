@@ -12,10 +12,12 @@ import org.gradle.api.NamedDomainObjectContainer
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputDirectory
+import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
@@ -34,12 +36,14 @@ import javax.inject.Inject
  *         packageName.set("com.example.l10n")
  *         locale.set("en-US")            // the reference locale; also the baked one
  *         mode.set(FluentMode.LIVE)      // or BAKED, or SWAPPABLE (interface + class per locale + live class)
+ *         locales.set(listOf("de", "fr")) // optional: compile only these (plus the reference); default all
  *     }
  * }
  * ```
  *
  * Sources are read from `src/fluent/<bundle name>/<locale>/` (`.ftl` files at any depth) unless `sourceDir` says otherwise.
  * `-Pfluent.bake=<locale>` bakes that locale into every bundle for one build (e.g. a release per language).
+ * `-Pfluent.locales=de,fr` compiles only those locales (plus each reference) into every bundle for one build.
  */
 abstract class FluentExtension @Inject constructor(project: Project) {
     val bundles: NamedDomainObjectContainer<FluentBundleSpec> =
@@ -72,6 +76,12 @@ abstract class FluentBundleSpec @Inject constructor(private val name: String) : 
 
     /** `public` or `internal`. */
     abstract val visibility: Property<String>
+
+    /**
+     * The locales to compile (and embed), so a build ships only what it lists; the reference [locale] is always
+     * included. Unset compiles every locale directory. A listed locale without `.ftl` files fails the build.
+     */
+    abstract val locales: ListProperty<String>
 }
 
 @CacheableTask
@@ -101,6 +111,10 @@ abstract class FluentGenerateTask : DefaultTask() {
     @get:Input
     abstract val visibility: Property<String>
 
+    @get:Input
+    @get:Optional
+    abstract val locales: ListProperty<String>
+
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
 
@@ -120,6 +134,7 @@ abstract class FluentGenerateTask : DefaultTask() {
             useIsolating = useIsolating.get(),
             embedResources = embedResources.get(),
             visibility = visibility.get(),
+            locales = locales.orNull?.takeIf { it.isNotEmpty() },
         )
         val result = try {
             FluentCodegen(config).generate(sources)
@@ -142,6 +157,8 @@ class FluentPlugin : Plugin<Project> {
         val ext = project.extensions.create("fluent", FluentExtension::class.java, project)
         ext.addRuntimeDependency.convention(true)
         val bake = project.findProperty("fluent.bake")?.toString()?.takeIf { it.isNotBlank() }
+        val onlyLocales = project.findProperty("fluent.locales")?.toString()
+            ?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.takeIf { it.isNotEmpty() }
 
         ext.bundles.all { spec ->
             spec.objectName.convention(spec.name.replaceFirstChar { it.uppercase() })
@@ -164,6 +181,7 @@ class FluentPlugin : Plugin<Project> {
                 t.useIsolating.set(spec.useIsolating)
                 t.embedResources.set(spec.embedResources)
                 t.visibility.set(spec.visibility)
+                if (onlyLocales != null) t.locales.set(onlyLocales) else t.locales.set(spec.locales)
                 t.outputDir.set(project.layout.buildDirectory.dir("generated/fluent/${spec.name}/kotlin"))
             }
             val generated = task.flatMap { it.outputDir }

@@ -190,6 +190,21 @@ public class FluentMessageHandle internal constructor(
         return true
     }
 
+    /** Appends the message to any [Appendable]; a missing one appends its id. Returns false when it is missing. */
+    public fun formatTo(out: Appendable, args: FluentArgs? = null, errors: MutableList<FluentError>? = null): Boolean {
+        if (out is StringBuilder) return formatTo(out, args, errors)
+        val p = current()
+        val b = bundle
+        if (p == null || b == null) {
+            errors?.add(FluentError(FluentError.Kind.REFERENCE, "Unknown message: $id"))
+            out.append(id)
+            if (attribute != null) out.append('.').append(attribute)
+            return false
+        }
+        b.withFormatter { it.formatTo(out, p, args, errors) }
+        return true
+    }
+
     public fun format(args: FluentArgs? = null, errors: MutableList<FluentError>? = null): String {
         val p = current()
         val b = bundle

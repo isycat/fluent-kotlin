@@ -8,6 +8,7 @@ runtime).
 | Module | What it is |
 |---|---|
 | `fluent-core` | Parser, AST, `FluentBundle`, `FluentLocalization`, plural rules, number formatting. JVM, JS, wasmJs, wasmWasi, and Kotlin/Native (Linux, Windows, macOS, iOS, tvOS, watchOS, Android native). No dependencies. |
+| `fluent-compose` | Optional. `LocalizedState<S>`: the current language's strings in Compose snapshot state. Same targets as `fluent-core` except wasmWasi and Android native (not published for Compose). |
 | `fluent-codegen` | Generates the accessor object from `.ftl` sources (JVM). |
 | `fluent-gradle-plugin` | `com.isycat.fluent`: runs the codegen in your build and wires the output into your source set. |
 
@@ -109,7 +110,45 @@ strings = StringsLive(FluentLocalization(listOf("xx"), myPackLoader))
 ```
 
 Code depends only on `Strings`. A translation may use fewer variables than the reference message, never more
-(that fails the build). Ship only the languages you want by leaving the other `.ftl` directories out.
+(that fails the build).
+
+Pick the class at runtime by tag, without reflection (works on Native and in the browser):
+
+```kotlin
+Strings.locales                          // ["en", "de"]: what this build compiled in
+strings = Strings.forLocale("de-AT") ?: StringsEn()   // tries de-AT, then de; null when not shipped
+```
+
+Ship only some languages by listing them; the reference locale is always included, and the live class embeds
+the same list:
+
+```kotlin
+bundles.register("strings") {
+    mode.set(FluentMode.SWAPPABLE)
+    locale.set("en")
+    locales.set(listOf("de", "fr"))      // unset: every locale directory
+}
+```
+
+`-Pfluent.locales=de,fr` does the same for one build. The accessors and the runtime read the same `.ftl`
+files.
+
+## Compose
+
+`com.isycat:fluent-compose` holds the current strings in snapshot state, so composables that read them redraw
+when the language changes, with no CompositionLocal or `remember` at call sites:
+
+```kotlin
+object CurrentStrings : LocalizedState<Strings>(StringsEn())
+
+@Composable fun Lives(n: Int) = Text(CurrentStrings.value.lives(n))
+
+CurrentStrings.value = Strings.forLocale("de") ?: StringsEn()   // readers recompose
+CurrentStrings.follow(liveStrings.localization)                 // a StringsLive switching locales itself
+```
+
+It depends only on `fluent-core` and Compose's runtime (`google()` must be among your repositories, as for
+any Compose project). `fluent-core` has no Compose dependency.
 
 ## Runtime API
 
@@ -124,10 +163,16 @@ val args = FluentArgs()
 val formatter = bundle.newFormatter()                 // one per thread
 args.clear()["count"] = 3                             // typed setters store numbers unboxed
 formatter.formatTo(out, lives, args)
+formatter.formatTo(frameText, lives, args)            // any Appendable, e.g. a game's own text buffer
 ```
 
 `FluentLocalization(locales, loader)` chains bundles with per-message fallback, switches locales atomically
-and hands out `FluentMessageHandle`s that cache their lookup until the next switch. Custom functions are
+and hands out `FluentMessageHandle`s (`localization.message("lives")`) that cache their lookup until the next
+switch; `handle.formatTo(out, args)` takes a `StringBuilder` or any `Appendable`.
+
+Tools that check `.ftl` files can walk the AST from `FluentParser`: `message.variableNames()` and
+`pattern.variableNames()` give the variables a message, attribute or variant uses. `useIsolating` is set per
+bundle (or per `FluentLocalization`), e.g. on only for right-to-left languages. Custom functions are
 `FluentFunction`s passed to the bundle; application values that format themselves (or match variant keys,
 e.g. grammatical gender) implement `FluentValue`.
 
@@ -139,9 +184,11 @@ expanded placeables per format.
 
 - Parsing happens once; bundles compile the AST into a resolved form (cached references, `NUMBER()` options
   built once, plural keys pre-mapped).
-- Formatting into a `StringBuilder` allocates nothing for strings, integers, decimals, plural and ordinal
-  selection, terms, message references and `NUMBER()`. `AllocationTest` asserts this by counting the bytes
-  the thread allocates over 500,000 formats.
+- Formatting into a `StringBuilder`, or any other `Appendable`, allocates nothing for strings, integers,
+  decimals, plural and ordinal selection, terms, message references and `NUMBER()`, whether through a
+  bundle's pattern or a localization's handle, with `FluentArgs` cleared and refilled through the unboxed
+  `Int`, `Long`, `Float` and `Double` setters. `AllocationTest` asserts this by counting the bytes the
+  thread allocates over hundreds of thousands of formats.
 - `FluentFormatter.stats` counts patterns, placeables, calls and plural selections, so tests and benchmarks
   measure work rather than time.
 
@@ -164,6 +211,9 @@ expanded placeables per format.
 ./gradlew --project-dir example build     # the example consumer (composite build)
 ./gradlew -Pfluent.native=false build     # skip Kotlin/Native targets
 ```
+
+The public API of `fluent-core` and `fluent-compose` is recorded in each module's `api/` directory; `check`
+fails when it changes. After an intended change, run `./gradlew updateLegacyAbi` and commit the dump.
 
 The parser is checked against every reference fixture of the Fluent specification
 (`fluent-core/src/jvmTest/resources/fixtures`, Apache-2.0, Mozilla).

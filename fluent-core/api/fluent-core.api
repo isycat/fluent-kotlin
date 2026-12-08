@@ -1,0 +1,572 @@
+public final class com/isycat/fluent/BakedLocale {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun category (DLcom/isycat/fluent/FluentNumberOptions;)Lcom/isycat/fluent/PluralCategory;
+	public final fun category (Ljava/lang/Object;Lcom/isycat/fluent/FluentNumberOptions;)Lcom/isycat/fluent/PluralCategory;
+	public static synthetic fun category$default (Lcom/isycat/fluent/BakedLocale;DLcom/isycat/fluent/FluentNumberOptions;ILjava/lang/Object;)Lcom/isycat/fluent/PluralCategory;
+	public static synthetic fun category$default (Lcom/isycat/fluent/BakedLocale;Ljava/lang/Object;Lcom/isycat/fluent/FluentNumberOptions;ILjava/lang/Object;)Lcom/isycat/fluent/PluralCategory;
+	public final fun datetime (Ljava/lang/StringBuilder;Ljava/lang/Object;Z)V
+	public final fun getLocale ()Ljava/lang/String;
+	public final fun getNumbers ()Lcom/isycat/fluent/NumberFormatter;
+	public final fun matches (Ljava/lang/Object;Ljava/lang/String;)Z
+	public final fun number (Ljava/lang/StringBuilder;DLcom/isycat/fluent/FluentNumberOptions;)V
+	public static synthetic fun number$default (Lcom/isycat/fluent/BakedLocale;Ljava/lang/StringBuilder;DLcom/isycat/fluent/FluentNumberOptions;ILjava/lang/Object;)V
+	public final fun numberEquals (Ljava/lang/Object;D)Z
+	public final fun value (Ljava/lang/StringBuilder;Ljava/lang/Object;Lcom/isycat/fluent/FluentNumberOptions;)V
+	public static synthetic fun value$default (Lcom/isycat/fluent/BakedLocale;Ljava/lang/StringBuilder;Ljava/lang/Object;Lcom/isycat/fluent/FluentNumberOptions;ILjava/lang/Object;)V
+}
+
+public final class com/isycat/fluent/BuiltinFunctions {
+	public static final field INSTANCE Lcom/isycat/fluent/BuiltinFunctions;
+	public final fun getDATETIME ()Lcom/isycat/fluent/FluentFunction;
+	public final fun getNUMBER ()Lcom/isycat/fluent/FluentFunction;
+}
+
+public final class com/isycat/fluent/FluentArgs {
+	public static final field Companion Lcom/isycat/fluent/FluentArgs$Companion;
+	public fun <init> ()V
+	public fun <init> (I)V
+	public synthetic fun <init> (IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun clear ()Lcom/isycat/fluent/FluentArgs;
+	public final fun get (Ljava/lang/String;)Ljava/lang/Object;
+	public final fun getCount ()I
+	public final fun remove (Ljava/lang/String;)V
+	public final fun set (Ljava/lang/String;D)V
+	public final fun set (Ljava/lang/String;F)V
+	public final fun set (Ljava/lang/String;I)V
+	public final fun set (Ljava/lang/String;J)V
+	public final fun set (Ljava/lang/String;Ljava/lang/CharSequence;)V
+	public final fun set (Ljava/lang/String;Ljava/lang/Object;)V
+	public final fun setNumber (Ljava/lang/String;DLcom/isycat/fluent/FluentNumberOptions;)V
+	public final fun setNumber (Ljava/lang/String;JLcom/isycat/fluent/FluentNumberOptions;)V
+}
+
+public final class com/isycat/fluent/FluentArgs$Companion {
+	public final fun of ([Lkotlin/Pair;)Lcom/isycat/fluent/FluentArgs;
+}
+
+public final class com/isycat/fluent/FluentBundle {
+	public fun <init> (Ljava/lang/String;ZLjava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;ZLjava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun addResource (Lcom/isycat/fluent/syntax/Resource;Z)Ljava/util/List;
+	public final fun addResource (Ljava/lang/String;Z)Ljava/util/List;
+	public static synthetic fun addResource$default (Lcom/isycat/fluent/FluentBundle;Lcom/isycat/fluent/syntax/Resource;ZILjava/lang/Object;)Ljava/util/List;
+	public static synthetic fun addResource$default (Lcom/isycat/fluent/FluentBundle;Ljava/lang/String;ZILjava/lang/Object;)Ljava/util/List;
+	public final fun format (Lcom/isycat/fluent/FluentPattern;Lcom/isycat/fluent/FluentArgs;Ljava/util/List;)Ljava/lang/String;
+	public final fun format (Ljava/lang/String;Lcom/isycat/fluent/FluentArgs;Ljava/util/List;)Ljava/lang/String;
+	public static synthetic fun format$default (Lcom/isycat/fluent/FluentBundle;Lcom/isycat/fluent/FluentPattern;Lcom/isycat/fluent/FluentArgs;Ljava/util/List;ILjava/lang/Object;)Ljava/lang/String;
+	public static synthetic fun format$default (Lcom/isycat/fluent/FluentBundle;Ljava/lang/String;Lcom/isycat/fluent/FluentArgs;Ljava/util/List;ILjava/lang/Object;)Ljava/lang/String;
+	public final fun formatTo (Ljava/lang/Appendable;Lcom/isycat/fluent/FluentPattern;Lcom/isycat/fluent/FluentArgs;Ljava/util/List;)V
+	public final fun formatTo (Ljava/lang/Appendable;Ljava/lang/String;Lcom/isycat/fluent/FluentArgs;Ljava/util/List;)Z
+	public final fun formatTo (Ljava/lang/StringBuilder;Lcom/isycat/fluent/FluentPattern;Lcom/isycat/fluent/FluentArgs;Ljava/util/List;)V
+	public final fun formatTo (Ljava/lang/StringBuilder;Ljava/lang/String;Lcom/isycat/fluent/FluentArgs;Ljava/util/List;)Z
+	public static synthetic fun formatTo$default (Lcom/isycat/fluent/FluentBundle;Ljava/lang/Appendable;Lcom/isycat/fluent/FluentPattern;Lcom/isycat/fluent/FluentArgs;Ljava/util/List;ILjava/lang/Object;)V
+	public static synthetic fun formatTo$default (Lcom/isycat/fluent/FluentBundle;Ljava/lang/Appendable;Ljava/lang/String;Lcom/isycat/fluent/FluentArgs;Ljava/util/List;ILjava/lang/Object;)Z
+	public static synthetic fun formatTo$default (Lcom/isycat/fluent/FluentBundle;Ljava/lang/StringBuilder;Lcom/isycat/fluent/FluentPattern;Lcom/isycat/fluent/FluentArgs;Ljava/util/List;ILjava/lang/Object;)V
+	public static synthetic fun formatTo$default (Lcom/isycat/fluent/FluentBundle;Ljava/lang/StringBuilder;Ljava/lang/String;Lcom/isycat/fluent/FluentArgs;Ljava/util/List;ILjava/lang/Object;)Z
+	public final fun getLocale ()Ljava/lang/String;
+	public final fun getMessage (Ljava/lang/String;)Lcom/isycat/fluent/FluentMessage;
+	public final fun getMessageIds ()Ljava/util/Set;
+	public final fun getUseIsolating ()Z
+	public final fun hasMessage (Ljava/lang/String;)Z
+	public final fun newFormatter ()Lcom/isycat/fluent/FluentFormatter;
+}
+
+public final class com/isycat/fluent/FluentCall {
+	public final fun fail (Ljava/lang/String;)V
+	public final fun formatArgument (ILjava/lang/StringBuilder;)V
+	public final fun getContext ()Lcom/isycat/fluent/FluentFormatter;
+	public final fun getPositionalCount ()I
+	public final fun isMissing (I)Z
+	public final fun isNumber (I)Z
+	public final fun isString (I)Z
+	public final fun long (I)J
+	public final fun named (Ljava/lang/String;)Ljava/lang/Object;
+	public final fun number (I)D
+	public final fun numberOptions (I)Lcom/isycat/fluent/FluentNumberOptions;
+	public final fun returnArgument (I)V
+	public final fun returnNumber (DLcom/isycat/fluent/FluentNumberOptions;)V
+	public final fun returnNumber (JLcom/isycat/fluent/FluentNumberOptions;)V
+	public static synthetic fun returnNumber$default (Lcom/isycat/fluent/FluentCall;DLcom/isycat/fluent/FluentNumberOptions;ILjava/lang/Object;)V
+	public static synthetic fun returnNumber$default (Lcom/isycat/fluent/FluentCall;JLcom/isycat/fluent/FluentNumberOptions;ILjava/lang/Object;)V
+	public final fun returnString (Ljava/lang/CharSequence;)V
+	public final fun returnValue (Lcom/isycat/fluent/FluentValue;)V
+	public final fun text (I)Ljava/lang/CharSequence;
+	public final fun value (I)Ljava/lang/Object;
+}
+
+public final class com/isycat/fluent/FluentError {
+	public fun <init> (Lcom/isycat/fluent/FluentError$Kind;Ljava/lang/String;)V
+	public final fun getKind ()Lcom/isycat/fluent/FluentError$Kind;
+	public final fun getMessage ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/isycat/fluent/FluentError$Kind : java/lang/Enum {
+	public static final field OVERRIDE Lcom/isycat/fluent/FluentError$Kind;
+	public static final field RANGE Lcom/isycat/fluent/FluentError$Kind;
+	public static final field REFERENCE Lcom/isycat/fluent/FluentError$Kind;
+	public static final field SYNTAX Lcom/isycat/fluent/FluentError$Kind;
+	public static final field TYPE Lcom/isycat/fluent/FluentError$Kind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/isycat/fluent/FluentError$Kind;
+	public static fun values ()[Lcom/isycat/fluent/FluentError$Kind;
+}
+
+public final class com/isycat/fluent/FluentFormatter {
+	public static final field FSI C
+	public static final field MAX_PLACEABLES I
+	public static final field PDI C
+	public final fun format (Lcom/isycat/fluent/FluentPattern;Lcom/isycat/fluent/FluentArgs;Ljava/util/List;)Ljava/lang/String;
+	public final fun format (Ljava/lang/String;Lcom/isycat/fluent/FluentArgs;Ljava/util/List;)Ljava/lang/String;
+	public static synthetic fun format$default (Lcom/isycat/fluent/FluentFormatter;Lcom/isycat/fluent/FluentPattern;Lcom/isycat/fluent/FluentArgs;Ljava/util/List;ILjava/lang/Object;)Ljava/lang/String;
+	public static synthetic fun format$default (Lcom/isycat/fluent/FluentFormatter;Ljava/lang/String;Lcom/isycat/fluent/FluentArgs;Ljava/util/List;ILjava/lang/Object;)Ljava/lang/String;
+	public final fun formatTo (Ljava/lang/Appendable;Lcom/isycat/fluent/FluentPattern;Lcom/isycat/fluent/FluentArgs;Ljava/util/List;)V
+	public final fun formatTo (Ljava/lang/StringBuilder;Lcom/isycat/fluent/FluentPattern;Lcom/isycat/fluent/FluentArgs;Ljava/util/List;)V
+	public static synthetic fun formatTo$default (Lcom/isycat/fluent/FluentFormatter;Ljava/lang/Appendable;Lcom/isycat/fluent/FluentPattern;Lcom/isycat/fluent/FluentArgs;Ljava/util/List;ILjava/lang/Object;)V
+	public static synthetic fun formatTo$default (Lcom/isycat/fluent/FluentFormatter;Ljava/lang/StringBuilder;Lcom/isycat/fluent/FluentPattern;Lcom/isycat/fluent/FluentArgs;Ljava/util/List;ILjava/lang/Object;)V
+	public final fun getBundle ()Lcom/isycat/fluent/FluentBundle;
+	public final fun getNumbers ()Lcom/isycat/fluent/NumberFormatter;
+	public final fun getStats ()Lcom/isycat/fluent/FluentStats;
+}
+
+public abstract interface class com/isycat/fluent/FluentFunction {
+	public abstract fun call (Lcom/isycat/fluent/FluentCall;)V
+}
+
+public final class com/isycat/fluent/FluentLocalization {
+	public static final field Companion Lcom/isycat/fluent/FluentLocalization$Companion;
+	public fun <init> (Ljava/util/List;Lcom/isycat/fluent/FluentResourceLoader;ZLjava/util/Map;Lkotlin/jvm/functions/Function2;)V
+	public synthetic fun <init> (Ljava/util/List;Lcom/isycat/fluent/FluentResourceLoader;ZLjava/util/Map;Lkotlin/jvm/functions/Function2;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun addListener (Lkotlin/jvm/functions/Function0;)Lkotlin/jvm/functions/Function0;
+	public final fun bundleFor (Ljava/lang/String;)Lcom/isycat/fluent/FluentBundle;
+	public final fun format (Ljava/lang/String;Lcom/isycat/fluent/FluentArgs;Ljava/lang/String;Ljava/util/List;)Ljava/lang/String;
+	public static synthetic fun format$default (Lcom/isycat/fluent/FluentLocalization;Ljava/lang/String;Lcom/isycat/fluent/FluentArgs;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Ljava/lang/String;
+	public final fun formatTo (Ljava/lang/StringBuilder;Ljava/lang/String;Lcom/isycat/fluent/FluentArgs;Ljava/lang/String;Ljava/util/List;)Z
+	public static synthetic fun formatTo$default (Lcom/isycat/fluent/FluentLocalization;Ljava/lang/StringBuilder;Ljava/lang/String;Lcom/isycat/fluent/FluentArgs;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Z
+	public final fun getBundles ()Ljava/util/List;
+	public final fun getLocales ()Ljava/util/List;
+	public final fun getVersion ()I
+	public final fun hasMessage (Ljava/lang/String;)Z
+	public final fun message (Ljava/lang/String;Ljava/lang/String;)Lcom/isycat/fluent/FluentMessageHandle;
+	public static synthetic fun message$default (Lcom/isycat/fluent/FluentLocalization;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/isycat/fluent/FluentMessageHandle;
+	public final fun reload ()V
+	public final fun setLocales (Ljava/util/List;)V
+	public final fun setLocales ([Ljava/lang/String;)V
+}
+
+public final class com/isycat/fluent/FluentLocalization$Companion {
+	public final fun of ([Lcom/isycat/fluent/FluentBundle;)Lcom/isycat/fluent/FluentLocalization;
+}
+
+public final class com/isycat/fluent/FluentMessage {
+	public final fun attribute (Ljava/lang/String;)Lcom/isycat/fluent/FluentPattern;
+	public final fun getAttributeNames ()Ljava/util/List;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getValue ()Lcom/isycat/fluent/FluentPattern;
+}
+
+public final class com/isycat/fluent/FluentMessageHandle {
+	public final fun format (Lcom/isycat/fluent/FluentArgs;Ljava/util/List;)Ljava/lang/String;
+	public static synthetic fun format$default (Lcom/isycat/fluent/FluentMessageHandle;Lcom/isycat/fluent/FluentArgs;Ljava/util/List;ILjava/lang/Object;)Ljava/lang/String;
+	public final fun formatTo (Ljava/lang/Appendable;Lcom/isycat/fluent/FluentArgs;Ljava/util/List;)Z
+	public final fun formatTo (Ljava/lang/StringBuilder;Lcom/isycat/fluent/FluentArgs;Ljava/util/List;)Z
+	public static synthetic fun formatTo$default (Lcom/isycat/fluent/FluentMessageHandle;Ljava/lang/Appendable;Lcom/isycat/fluent/FluentArgs;Ljava/util/List;ILjava/lang/Object;)Z
+	public static synthetic fun formatTo$default (Lcom/isycat/fluent/FluentMessageHandle;Ljava/lang/StringBuilder;Lcom/isycat/fluent/FluentArgs;Ljava/util/List;ILjava/lang/Object;)Z
+	public final fun getAttribute ()Ljava/lang/String;
+	public final fun getExists ()Z
+	public final fun getId ()Ljava/lang/String;
+}
+
+public final class com/isycat/fluent/FluentNumber {
+	public fun <init> (DLcom/isycat/fluent/FluentNumberOptions;)V
+	public synthetic fun <init> (DLcom/isycat/fluent/FluentNumberOptions;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (JLcom/isycat/fluent/FluentNumberOptions;)V
+	public synthetic fun <init> (JLcom/isycat/fluent/FluentNumberOptions;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getOptions ()Lcom/isycat/fluent/FluentNumberOptions;
+	public final fun getValue ()D
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/isycat/fluent/FluentNumberOptions {
+	public static final field Companion Lcom/isycat/fluent/FluentNumberOptions$Companion;
+	public fun <init> ()V
+	public fun <init> (Lcom/isycat/fluent/FluentNumberOptions$Style;Ljava/lang/String;Lcom/isycat/fluent/FluentNumberOptions$CurrencyDisplay;ZIIIIILcom/isycat/fluent/PluralType;)V
+	public synthetic fun <init> (Lcom/isycat/fluent/FluentNumberOptions$Style;Ljava/lang/String;Lcom/isycat/fluent/FluentNumberOptions$CurrencyDisplay;ZIIIIILcom/isycat/fluent/PluralType;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getCurrency ()Ljava/lang/String;
+	public final fun getCurrencyDisplay ()Lcom/isycat/fluent/FluentNumberOptions$CurrencyDisplay;
+	public final fun getMaximumFractionDigits ()I
+	public final fun getMaximumSignificantDigits ()I
+	public final fun getMinimumFractionDigits ()I
+	public final fun getMinimumIntegerDigits ()I
+	public final fun getMinimumSignificantDigits ()I
+	public final fun getStyle ()Lcom/isycat/fluent/FluentNumberOptions$Style;
+	public final fun getType ()Lcom/isycat/fluent/PluralType;
+	public final fun getUseGrouping ()Z
+	public final fun merge (Lcom/isycat/fluent/FluentNumberOptions;)Lcom/isycat/fluent/FluentNumberOptions;
+}
+
+public final class com/isycat/fluent/FluentNumberOptions$Companion {
+	public final fun fromNamed (Lkotlin/jvm/functions/Function1;)Lcom/isycat/fluent/FluentNumberOptions;
+	public final fun getDEFAULT ()Lcom/isycat/fluent/FluentNumberOptions;
+}
+
+public final class com/isycat/fluent/FluentNumberOptions$CurrencyDisplay : java/lang/Enum {
+	public static final field CODE Lcom/isycat/fluent/FluentNumberOptions$CurrencyDisplay;
+	public static final field NAME Lcom/isycat/fluent/FluentNumberOptions$CurrencyDisplay;
+	public static final field SYMBOL Lcom/isycat/fluent/FluentNumberOptions$CurrencyDisplay;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/isycat/fluent/FluentNumberOptions$CurrencyDisplay;
+	public static fun values ()[Lcom/isycat/fluent/FluentNumberOptions$CurrencyDisplay;
+}
+
+public final class com/isycat/fluent/FluentNumberOptions$Style : java/lang/Enum {
+	public static final field CURRENCY Lcom/isycat/fluent/FluentNumberOptions$Style;
+	public static final field DECIMAL Lcom/isycat/fluent/FluentNumberOptions$Style;
+	public static final field PERCENT Lcom/isycat/fluent/FluentNumberOptions$Style;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/isycat/fluent/FluentNumberOptions$Style;
+	public static fun values ()[Lcom/isycat/fluent/FluentNumberOptions$Style;
+}
+
+public final class com/isycat/fluent/FluentPattern {
+	public final fun isPlainText ()Z
+}
+
+public abstract interface class com/isycat/fluent/FluentResourceLoader {
+	public abstract fun load (Ljava/lang/String;)Ljava/util/List;
+}
+
+public final class com/isycat/fluent/FluentStats {
+	public fun <init> ()V
+	public final fun getCalls ()J
+	public final fun getErrors ()J
+	public final fun getPatterns ()J
+	public final fun getPlaceables ()J
+	public final fun getPluralSelections ()J
+	public final fun reset ()V
+	public final fun setCalls (J)V
+	public final fun setErrors (J)V
+	public final fun setPatterns (J)V
+	public final fun setPlaceables (J)V
+	public final fun setPluralSelections (J)V
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/isycat/fluent/FluentValue {
+	public abstract fun format (Ljava/lang/StringBuilder;Lcom/isycat/fluent/NumberFormatter;)V
+	public fun matches (Ljava/lang/String;)Z
+}
+
+public final class com/isycat/fluent/FluentValue$DefaultImpls {
+	public static fun matches (Lcom/isycat/fluent/FluentValue;Ljava/lang/String;)Z
+}
+
+public final class com/isycat/fluent/NumberFormatter {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun format (Ljava/lang/StringBuilder;DLcom/isycat/fluent/FluentNumberOptions;)V
+	public final fun format (Ljava/lang/StringBuilder;JLcom/isycat/fluent/FluentNumberOptions;)V
+	public static synthetic fun format$default (Lcom/isycat/fluent/NumberFormatter;Ljava/lang/StringBuilder;DLcom/isycat/fluent/FluentNumberOptions;ILjava/lang/Object;)V
+	public static synthetic fun format$default (Lcom/isycat/fluent/NumberFormatter;Ljava/lang/StringBuilder;JLcom/isycat/fluent/FluentNumberOptions;ILjava/lang/Object;)V
+	public final fun getLocale ()Ljava/lang/String;
+	public final fun pluralCategory (DLcom/isycat/fluent/FluentNumberOptions;)Lcom/isycat/fluent/PluralCategory;
+	public final fun pluralCategory (JLcom/isycat/fluent/FluentNumberOptions;)Lcom/isycat/fluent/PluralCategory;
+	public static synthetic fun pluralCategory$default (Lcom/isycat/fluent/NumberFormatter;DLcom/isycat/fluent/FluentNumberOptions;ILjava/lang/Object;)Lcom/isycat/fluent/PluralCategory;
+	public static synthetic fun pluralCategory$default (Lcom/isycat/fluent/NumberFormatter;JLcom/isycat/fluent/FluentNumberOptions;ILjava/lang/Object;)Lcom/isycat/fluent/PluralCategory;
+}
+
+public final class com/isycat/fluent/PluralCategory : java/lang/Enum {
+	public static final field Companion Lcom/isycat/fluent/PluralCategory$Companion;
+	public static final field FEW Lcom/isycat/fluent/PluralCategory;
+	public static final field MANY Lcom/isycat/fluent/PluralCategory;
+	public static final field ONE Lcom/isycat/fluent/PluralCategory;
+	public static final field OTHER Lcom/isycat/fluent/PluralCategory;
+	public static final field TWO Lcom/isycat/fluent/PluralCategory;
+	public static final field ZERO Lcom/isycat/fluent/PluralCategory;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getKeyword ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/isycat/fluent/PluralCategory;
+	public static fun values ()[Lcom/isycat/fluent/PluralCategory;
+}
+
+public final class com/isycat/fluent/PluralCategory$Companion {
+	public final fun of (Ljava/lang/CharSequence;)Lcom/isycat/fluent/PluralCategory;
+}
+
+public final class com/isycat/fluent/PluralOperands {
+	public fun <init> ()V
+	public final fun getE ()I
+	public final fun getF ()J
+	public final fun getI ()J
+	public final fun getN ()D
+	public final fun getT ()J
+	public final fun getV ()I
+	public final fun getW ()I
+	public final fun setDecimal (DI)Lcom/isycat/fluent/PluralOperands;
+	public final fun setE (I)V
+	public final fun setF (J)V
+	public final fun setI (J)V
+	public final fun setInteger (J)Lcom/isycat/fluent/PluralOperands;
+	public final fun setN (D)V
+	public final fun setT (J)V
+	public final fun setV (I)V
+	public final fun setW (I)V
+}
+
+public abstract interface class com/isycat/fluent/PluralRule {
+	public abstract fun select (Lcom/isycat/fluent/PluralOperands;)Lcom/isycat/fluent/PluralCategory;
+}
+
+public final class com/isycat/fluent/PluralRules {
+	public static final field INSTANCE Lcom/isycat/fluent/PluralRules;
+	public final fun forLocale (Ljava/lang/String;Lcom/isycat/fluent/PluralType;)Lcom/isycat/fluent/PluralRule;
+	public static synthetic fun forLocale$default (Lcom/isycat/fluent/PluralRules;Ljava/lang/String;Lcom/isycat/fluent/PluralType;ILjava/lang/Object;)Lcom/isycat/fluent/PluralRule;
+	public final fun getCldrVersion ()Ljava/lang/String;
+}
+
+public final class com/isycat/fluent/PluralType : java/lang/Enum {
+	public static final field CARDINAL Lcom/isycat/fluent/PluralType;
+	public static final field ORDINAL Lcom/isycat/fluent/PluralType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/isycat/fluent/PluralType;
+	public static fun values ()[Lcom/isycat/fluent/PluralType;
+}
+
+public final class com/isycat/fluent/syntax/Annotation {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lcom/isycat/fluent/syntax/Span;)V
+	public final fun getArguments ()Ljava/util/List;
+	public final fun getCode ()Ljava/lang/String;
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getSpan ()Lcom/isycat/fluent/syntax/Span;
+}
+
+public final class com/isycat/fluent/syntax/Attribute : com/isycat/fluent/syntax/SyntaxNode {
+	public fun <init> (Lcom/isycat/fluent/syntax/Identifier;Lcom/isycat/fluent/syntax/Pattern;)V
+	public final fun getId ()Lcom/isycat/fluent/syntax/Identifier;
+	public final fun getValue ()Lcom/isycat/fluent/syntax/Pattern;
+}
+
+public abstract class com/isycat/fluent/syntax/BaseComment : com/isycat/fluent/syntax/Entry {
+	public abstract fun getContent ()Ljava/lang/String;
+}
+
+public final class com/isycat/fluent/syntax/CallArguments : com/isycat/fluent/syntax/SyntaxNode {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getNamed ()Ljava/util/List;
+	public final fun getPositional ()Ljava/util/List;
+}
+
+public final class com/isycat/fluent/syntax/Comment : com/isycat/fluent/syntax/BaseComment {
+	public fun <init> (Ljava/lang/String;)V
+	public fun getContent ()Ljava/lang/String;
+}
+
+public abstract class com/isycat/fluent/syntax/Entry : com/isycat/fluent/syntax/SyntaxNode {
+	public final fun getSpan ()Lcom/isycat/fluent/syntax/Span;
+}
+
+public abstract interface class com/isycat/fluent/syntax/Expression {
+}
+
+public final class com/isycat/fluent/syntax/FluentParser {
+	public static final field Companion Lcom/isycat/fluent/syntax/FluentParser$Companion;
+	public fun <init> ()V
+	public fun <init> (Z)V
+	public synthetic fun <init> (ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun parse (Ljava/lang/String;)Lcom/isycat/fluent/syntax/Resource;
+}
+
+public final class com/isycat/fluent/syntax/FluentParser$Companion {
+	public final fun parseResource (Ljava/lang/String;)Lcom/isycat/fluent/syntax/Resource;
+}
+
+public final class com/isycat/fluent/syntax/FunctionReference : com/isycat/fluent/syntax/SyntaxNode, com/isycat/fluent/syntax/InlineExpression {
+	public fun <init> (Lcom/isycat/fluent/syntax/Identifier;Lcom/isycat/fluent/syntax/CallArguments;)V
+	public final fun getArguments ()Lcom/isycat/fluent/syntax/CallArguments;
+	public final fun getId ()Lcom/isycat/fluent/syntax/Identifier;
+}
+
+public final class com/isycat/fluent/syntax/GroupComment : com/isycat/fluent/syntax/BaseComment {
+	public fun <init> (Ljava/lang/String;)V
+	public fun getContent ()Ljava/lang/String;
+}
+
+public final class com/isycat/fluent/syntax/Identifier {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/isycat/fluent/syntax/Identifier;
+	public static synthetic fun copy$default (Lcom/isycat/fluent/syntax/Identifier;Ljava/lang/String;ILjava/lang/Object;)Lcom/isycat/fluent/syntax/Identifier;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/isycat/fluent/syntax/InlineExpression : com/isycat/fluent/syntax/Expression {
+}
+
+public final class com/isycat/fluent/syntax/Junk : com/isycat/fluent/syntax/Entry {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
+	public final fun getAnnotations ()Ljava/util/List;
+	public final fun getContent ()Ljava/lang/String;
+}
+
+public abstract class com/isycat/fluent/syntax/Literal : com/isycat/fluent/syntax/SyntaxNode, com/isycat/fluent/syntax/InlineExpression {
+	public abstract fun getValue ()Ljava/lang/String;
+}
+
+public final class com/isycat/fluent/syntax/Message : com/isycat/fluent/syntax/NamedEntry {
+	public fun <init> (Lcom/isycat/fluent/syntax/Identifier;Lcom/isycat/fluent/syntax/Pattern;Ljava/util/List;Lcom/isycat/fluent/syntax/Comment;)V
+	public synthetic fun <init> (Lcom/isycat/fluent/syntax/Identifier;Lcom/isycat/fluent/syntax/Pattern;Ljava/util/List;Lcom/isycat/fluent/syntax/Comment;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun getAttributes ()Ljava/util/List;
+	public fun getComment ()Lcom/isycat/fluent/syntax/Comment;
+	public fun getId ()Lcom/isycat/fluent/syntax/Identifier;
+	public fun getValue ()Lcom/isycat/fluent/syntax/Pattern;
+}
+
+public final class com/isycat/fluent/syntax/MessageReference : com/isycat/fluent/syntax/SyntaxNode, com/isycat/fluent/syntax/InlineExpression {
+	public fun <init> (Lcom/isycat/fluent/syntax/Identifier;Lcom/isycat/fluent/syntax/Identifier;)V
+	public synthetic fun <init> (Lcom/isycat/fluent/syntax/Identifier;Lcom/isycat/fluent/syntax/Identifier;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAttribute ()Lcom/isycat/fluent/syntax/Identifier;
+	public final fun getId ()Lcom/isycat/fluent/syntax/Identifier;
+}
+
+public final class com/isycat/fluent/syntax/NamedArgument : com/isycat/fluent/syntax/SyntaxNode {
+	public fun <init> (Lcom/isycat/fluent/syntax/Identifier;Lcom/isycat/fluent/syntax/Literal;)V
+	public final fun getName ()Lcom/isycat/fluent/syntax/Identifier;
+	public final fun getValue ()Lcom/isycat/fluent/syntax/Literal;
+}
+
+public abstract class com/isycat/fluent/syntax/NamedEntry : com/isycat/fluent/syntax/Entry {
+	public final fun attribute (Ljava/lang/String;)Lcom/isycat/fluent/syntax/Attribute;
+	public abstract fun getAttributes ()Ljava/util/List;
+	public abstract fun getComment ()Lcom/isycat/fluent/syntax/Comment;
+	public abstract fun getId ()Lcom/isycat/fluent/syntax/Identifier;
+	public abstract fun getValue ()Lcom/isycat/fluent/syntax/Pattern;
+}
+
+public final class com/isycat/fluent/syntax/NumberLiteral : com/isycat/fluent/syntax/Literal {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getPrecision ()I
+	public fun getValue ()Ljava/lang/String;
+}
+
+public final class com/isycat/fluent/syntax/Pattern : com/isycat/fluent/syntax/SyntaxNode {
+	public fun <init> (Ljava/util/List;)V
+	public final fun getElements ()Ljava/util/List;
+}
+
+public abstract class com/isycat/fluent/syntax/PatternElement : com/isycat/fluent/syntax/SyntaxNode {
+}
+
+public final class com/isycat/fluent/syntax/Placeable : com/isycat/fluent/syntax/PatternElement, com/isycat/fluent/syntax/InlineExpression {
+	public fun <init> (Lcom/isycat/fluent/syntax/Expression;)V
+	public final fun getExpression ()Lcom/isycat/fluent/syntax/Expression;
+}
+
+public final class com/isycat/fluent/syntax/Resource : com/isycat/fluent/syntax/SyntaxNode {
+	public fun <init> (Ljava/util/List;)V
+	public final fun getBody ()Ljava/util/List;
+	public final fun getJunk ()Ljava/util/List;
+}
+
+public final class com/isycat/fluent/syntax/ResourceComment : com/isycat/fluent/syntax/BaseComment {
+	public fun <init> (Ljava/lang/String;)V
+	public fun getContent ()Ljava/lang/String;
+}
+
+public final class com/isycat/fluent/syntax/SelectExpression : com/isycat/fluent/syntax/SyntaxNode, com/isycat/fluent/syntax/Expression {
+	public fun <init> (Lcom/isycat/fluent/syntax/InlineExpression;Ljava/util/List;)V
+	public final fun getDefaultVariant ()Lcom/isycat/fluent/syntax/Variant;
+	public final fun getSelector ()Lcom/isycat/fluent/syntax/InlineExpression;
+	public final fun getVariants ()Ljava/util/List;
+}
+
+public final class com/isycat/fluent/syntax/Span {
+	public fun <init> (II)V
+	public final fun getEnd ()I
+	public final fun getStart ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/isycat/fluent/syntax/StringLiteral : com/isycat/fluent/syntax/Literal {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getParsed ()Ljava/lang/String;
+	public fun getValue ()Ljava/lang/String;
+}
+
+public abstract class com/isycat/fluent/syntax/SyntaxNode {
+}
+
+public final class com/isycat/fluent/syntax/Term : com/isycat/fluent/syntax/NamedEntry {
+	public fun <init> (Lcom/isycat/fluent/syntax/Identifier;Lcom/isycat/fluent/syntax/Pattern;Ljava/util/List;Lcom/isycat/fluent/syntax/Comment;)V
+	public synthetic fun <init> (Lcom/isycat/fluent/syntax/Identifier;Lcom/isycat/fluent/syntax/Pattern;Ljava/util/List;Lcom/isycat/fluent/syntax/Comment;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun getAttributes ()Ljava/util/List;
+	public fun getComment ()Lcom/isycat/fluent/syntax/Comment;
+	public fun getId ()Lcom/isycat/fluent/syntax/Identifier;
+	public fun getValue ()Lcom/isycat/fluent/syntax/Pattern;
+}
+
+public final class com/isycat/fluent/syntax/TermReference : com/isycat/fluent/syntax/SyntaxNode, com/isycat/fluent/syntax/InlineExpression {
+	public fun <init> (Lcom/isycat/fluent/syntax/Identifier;Lcom/isycat/fluent/syntax/Identifier;Lcom/isycat/fluent/syntax/CallArguments;)V
+	public synthetic fun <init> (Lcom/isycat/fluent/syntax/Identifier;Lcom/isycat/fluent/syntax/Identifier;Lcom/isycat/fluent/syntax/CallArguments;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getArguments ()Lcom/isycat/fluent/syntax/CallArguments;
+	public final fun getAttribute ()Lcom/isycat/fluent/syntax/Identifier;
+	public final fun getId ()Lcom/isycat/fluent/syntax/Identifier;
+}
+
+public final class com/isycat/fluent/syntax/TextElement : com/isycat/fluent/syntax/PatternElement {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getValue ()Ljava/lang/String;
+}
+
+public final class com/isycat/fluent/syntax/VariableReference : com/isycat/fluent/syntax/SyntaxNode, com/isycat/fluent/syntax/InlineExpression {
+	public fun <init> (Lcom/isycat/fluent/syntax/Identifier;)V
+	public final fun getId ()Lcom/isycat/fluent/syntax/Identifier;
+}
+
+public final class com/isycat/fluent/syntax/VariablesKt {
+	public static final fun variableNames (Lcom/isycat/fluent/syntax/NamedEntry;)Ljava/util/Set;
+	public static final fun variableNames (Lcom/isycat/fluent/syntax/Pattern;)Ljava/util/Set;
+}
+
+public final class com/isycat/fluent/syntax/Variant : com/isycat/fluent/syntax/SyntaxNode {
+	public fun <init> (Lcom/isycat/fluent/syntax/VariantKey;Lcom/isycat/fluent/syntax/Pattern;Z)V
+	public final fun getDefault ()Z
+	public final fun getKey ()Lcom/isycat/fluent/syntax/VariantKey;
+	public final fun getValue ()Lcom/isycat/fluent/syntax/Pattern;
+}
+
+public abstract interface class com/isycat/fluent/syntax/VariantKey {
+	public fun getText ()Ljava/lang/String;
+}
+
+public final class com/isycat/fluent/syntax/VariantKey$DefaultImpls {
+	public static fun getText (Lcom/isycat/fluent/syntax/VariantKey;)Ljava/lang/String;
+}
+
+public final class com/isycat/fluent/syntax/VariantKey$Name : com/isycat/fluent/syntax/VariantKey {
+	public fun <init> (Lcom/isycat/fluent/syntax/Identifier;)V
+	public final fun component1 ()Lcom/isycat/fluent/syntax/Identifier;
+	public final fun copy (Lcom/isycat/fluent/syntax/Identifier;)Lcom/isycat/fluent/syntax/VariantKey$Name;
+	public static synthetic fun copy$default (Lcom/isycat/fluent/syntax/VariantKey$Name;Lcom/isycat/fluent/syntax/Identifier;ILjava/lang/Object;)Lcom/isycat/fluent/syntax/VariantKey$Name;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getIdentifier ()Lcom/isycat/fluent/syntax/Identifier;
+	public fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/isycat/fluent/syntax/VariantKey$Number : com/isycat/fluent/syntax/VariantKey {
+	public fun <init> (Lcom/isycat/fluent/syntax/NumberLiteral;)V
+	public final fun component1 ()Lcom/isycat/fluent/syntax/NumberLiteral;
+	public final fun copy (Lcom/isycat/fluent/syntax/NumberLiteral;)Lcom/isycat/fluent/syntax/VariantKey$Number;
+	public static synthetic fun copy$default (Lcom/isycat/fluent/syntax/VariantKey$Number;Lcom/isycat/fluent/syntax/NumberLiteral;ILjava/lang/Object;)Lcom/isycat/fluent/syntax/VariantKey$Number;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLiteral ()Lcom/isycat/fluent/syntax/NumberLiteral;
+	public fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+

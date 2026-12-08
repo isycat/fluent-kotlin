@@ -1,0 +1,8 @@
+public class com/isycat/fluent/compose/LocalizedState {
+	public fun <init> (Ljava/lang/Object;)V
+	public final fun follow (Lcom/isycat/fluent/FluentLocalization;)Lkotlin/jvm/functions/Function0;
+	public final fun getValue ()Ljava/lang/Object;
+	public final fun invalidate ()V
+	public final fun setValue (Ljava/lang/Object;)V
+}
+

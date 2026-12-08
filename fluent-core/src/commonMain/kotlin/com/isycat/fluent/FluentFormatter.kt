@@ -65,6 +65,32 @@ public class FluentFormatter internal constructor(public val bundle: FluentBundl
         }
     }
 
+    /**
+     * Appends [pattern] to any [Appendable] (a game's text buffer, a writer). Formats into a buffer the
+     * formatter owns and copies the characters across, so a warm call allocates nothing. A [StringBuilder]
+     * goes straight to the [StringBuilder] overload.
+     */
+    public fun formatTo(
+        out: Appendable,
+        pattern: FluentPattern,
+        args: FluentArgs? = null,
+        errors: MutableList<FluentError>? = null,
+    ) {
+        if (out is StringBuilder) return formatTo(out, pattern, args, errors)
+        val plain = pattern.plain
+        if (plain != null) {
+            stats.patterns++
+            out.append(plain)
+            return
+        }
+        val buffer = appendBuffer ?: StringBuilder(64).also { appendBuffer = it }
+        buffer.setLength(0)
+        formatTo(buffer, pattern, args, errors)
+        out.append(buffer, 0, buffer.length)
+    }
+
+    private var appendBuffer: StringBuilder? = null
+
     /** Formats message [id] of this formatter's bundle; `null` when it is missing or has no value. */
     public fun format(id: String, args: FluentArgs? = null, errors: MutableList<FluentError>? = null): String? {
         val p = bundle.messages[id]?.value ?: return null

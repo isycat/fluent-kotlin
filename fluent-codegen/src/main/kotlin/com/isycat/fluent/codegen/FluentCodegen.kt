@@ -54,6 +54,11 @@ public class FluentCodegenConfig(
     public val embedResources: Boolean = true,
     /** `public` or `internal`. */
     public val visibility: String = "public",
+    /**
+     * The locales to compile (and, in live mode, embed); `null` compiles every locale with sources. The
+     * reference [locale] is always included. Naming a locale without sources fails the build.
+     */
+    public val locales: List<String>? = null,
 )
 
 public class FluentCodegenResult(
@@ -80,7 +85,16 @@ public class FluentCodegen(private val config: FluentCodegenConfig) {
     private val errors = ArrayList<String>()
     private val warnings = ArrayList<String>()
 
-    public fun generate(sources: List<FluentSource>): FluentCodegenResult {
+    public fun generate(allSources: List<FluentSource>): FluentCodegenResult {
+        val wanted = config.locales?.let { (listOf(config.locale) + it).toSet() }
+        if (wanted != null) {
+            val available = allSources.map { it.locale }.toSet()
+            val missing = wanted.filter { it !in available }
+            if (missing.isNotEmpty()) {
+                throw FluentCodegenException(missing.map { "No .ftl files for locale $it (listed in locales)" })
+            }
+        }
+        val sources = if (wanted == null) allSources else allSources.filter { it.locale in wanted }
         val byLocale = sources.groupBy { it.locale }
         val reference = byLocale[config.locale]
             ?: throw FluentCodegenException(listOf("No .ftl files for locale ${config.locale}"))
@@ -123,10 +137,10 @@ public class FluentCodegen(private val config: FluentCodegenConfig) {
         val iface = config.objectName
         val accessors = buildAccessors(model, numeric)
         val files = LinkedHashMap<String, String>()
-        files[path(iface)] = emitInterface(accessors)
         val referenceResources = resources.getValue(config.locale).map { it.second }
         val locales = listOf(config.locale) + byLocale.keys.filter { it != config.locale }.sorted()
         val classNames = HashSet<String>()
+        val classByLocale = LinkedHashMap<String, String>()
         for (locale in locales) {
             val localeModel = if (locale == config.locale) model
             else Model(locale, referenceResources + resources.getValue(locale).map { it.second })
@@ -138,16 +152,18 @@ public class FluentCodegen(private val config: FluentCodegenConfig) {
             val name = iface + locale.split('-', '_').filter { it.isNotEmpty() }
                 .joinToString("") { it.lowercase().replaceFirstChar { c -> c.uppercase() } }
             if (!classNames.add(name)) errors += "Locales collide on the class name $name"
+            classByLocale[locale] = name
             val cfg = FluentCodegenConfig(
                 config.packageName, name, FluentMode.BAKED, locale, config.useIsolating, config.embedResources, config.visibility,
             )
             files[path(name)] = BakedEmitter(cfg, localeModel, numeric, errors, warnings, iface).emit(own)
         }
+        files[path(iface)] = emitInterface(accessors, classByLocale)
         files[path(iface + "Live")] = emitLiveClass(accessors, byLocale, iface)
         return files
     }
 
-    private fun emitInterface(accessors: List<Accessor>): String {
+    private fun emitInterface(accessors: List<Accessor>, classByLocale: Map<String, String>): String {
         val v = config.visibility
         val o = StringBuilder()
         header(o)
@@ -173,6 +189,31 @@ public class FluentCodegen(private val config: FluentCodegenConfig) {
                 o.appendLine("    $v fun ${a.name}(out: StringBuilder, $bsig)")
             }
         }
+        o.appendLine()
+        val iface = config.objectName
+        o.appendLine("    $v companion object {")
+        o.appendLine("        /** The locales compiled into this build, the reference locale first. */")
+        o.appendLine("        $v val locales: List<String> = listOf(${classByLocale.keys.joinToString { lit(it) }})")
+        o.appendLine()
+        o.appendLine("        /**")
+        o.appendLine("         * A new instance of the compiled class for [locale], or `null` when it is not compiled in. Tries the")
+        o.appendLine("         * whole tag, then shorter ones (`de-AT` finds `de`); case and `_` versus `-` do not matter. No")
+        o.appendLine("         * reflection, so it works on every platform.")
+        o.appendLine("         */")
+        o.appendLine("        $v fun forLocale(locale: String): $iface? {")
+        o.appendLine("            var tag = locale.replace('_', '-').lowercase()")
+        o.appendLine("            while (true) {")
+        o.appendLine("                when (tag) {")
+        for ((locale, cls) in classByLocale) {
+            o.appendLine("                    ${lit(locale.replace('_', '-').lowercase())} -> return $cls()")
+        }
+        o.appendLine("                }")
+        o.appendLine("                val dash = tag.lastIndexOf('-')")
+        o.appendLine("                if (dash < 0) return null")
+        o.appendLine("                tag = tag.substring(0, dash)")
+        o.appendLine("            }")
+        o.appendLine("        }")
+        o.appendLine("    }")
         o.appendLine()
         o.appendLine("    /** Message ids, for code that formats by id. */")
         o.appendLine("    $v object Ids {")

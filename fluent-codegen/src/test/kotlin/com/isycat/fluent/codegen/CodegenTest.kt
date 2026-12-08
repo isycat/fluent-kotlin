@@ -177,6 +177,14 @@ class CodegenTest {
         assertEquals("Hello, Ada!", say(de, "greet", "Ada"))
         assertEquals("de", iface.getMethod("getLocale").invoke(de))
 
+        // The class for a locale is picked at runtime by tag, without reflection in the generated code.
+        val stringsCompanion = iface.getField("Companion").get(null)
+        val forLocale = stringsCompanion.javaClass.getMethod("forLocale", String::class.java)
+        assertEquals("StringsDe", forLocale.invoke(stringsCompanion, "de_AT")!!.javaClass.simpleName)
+        assertEquals("StringsEnUs", forLocale.invoke(stringsCompanion, "EN-us")!!.javaClass.simpleName)
+        assertEquals(null, forLocale.invoke(stringsCompanion, "fr"))
+        assertEquals(listOf("en-US", "de"), stringsCompanion.javaClass.getMethod("getLocales").invoke(stringsCompanion))
+
         val live = loader.loadClass("gen.swap.StringsLive")
         val companion = live.getField("Companion").get(null)
         val embedded = companion.javaClass.getMethod("embedded", List::class.java).invoke(companion, listOf("de", "en-US"))
@@ -184,6 +192,31 @@ class CodegenTest {
         val loc = live.getMethod("getLocalization").invoke(embedded) as com.isycat.fluent.FluentLocalization
         loc.setLocales("en-US")
         assertEquals("Hello, world!", say(embedded, "hello"))
+    }
+
+    @Test
+    fun compilesOnlyTheListedLocales() {
+        val all = sources + FluentSource("fr", "main.ftl", "hello = Bonjour !")
+        val result = FluentCodegen(
+            FluentCodegenConfig("gen.ship", "Strings", FluentMode.SWAPPABLE, "en-US", useIsolating = false, locales = listOf("fr")),
+        ).generate(all)
+        assertEquals(
+            setOf("gen/ship/Strings.kt", "gen/ship/StringsEnUs.kt", "gen/ship/StringsFr.kt", "gen/ship/StringsLive.kt"),
+            result.files.keys,
+        )
+        val live = result.files.getValue("gen/ship/StringsLive.kt")
+        assertTrue("Bonjour" in live && "Hallo" !in live, "only the listed locales are embedded")
+        assertTrue("listOf(\"en-US\", \"fr\")" in result.files.getValue("gen/ship/Strings.kt"))
+
+        val liveMode = FluentCodegen(
+            FluentCodegenConfig("gen.ship", "Strings", FluentMode.LIVE, "en-US", locales = listOf("de")),
+        ).generate(all).files.values.single()
+        assertTrue("Hallo" in liveMode && "Bonjour" !in liveMode)
+
+        val missing = assertFailsWith<FluentCodegenException> {
+            FluentCodegen(FluentCodegenConfig("p", "S", FluentMode.SWAPPABLE, "en-US", locales = listOf("ja"))).generate(all)
+        }
+        assertTrue(missing.errors.single().contains("ja"), missing.errors.toString())
     }
 
     @Test
