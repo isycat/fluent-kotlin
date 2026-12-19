@@ -230,4 +230,4 @@ It needs the `ISYCAT_REPO_MASTER_TOKEN` Actions secret.
 
 ## License
 
-Apache-2.0
+MIT
